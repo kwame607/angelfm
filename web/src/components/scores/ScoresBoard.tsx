@@ -8,7 +8,6 @@ import { MatchRow } from "./MatchRow";
 import { TeamLogo } from "./TeamLogo";
 
 const POLL_MS = 60_000;
-const OFFSETS = [-3, -2, -1, 0, 1, 2, 3];
 const FILTER_LABEL: Record<ScoreFilter, string> = { all: "All", ...CATEGORY_LABELS };
 
 type Load = { status: "loading" } | { status: "ok"; data: FixturesResult } | { status: "error"; code: string };
@@ -19,7 +18,8 @@ const MESSAGES: Record<string, string> = {
   default: "We couldn't load the scores just now. Please try again shortly.",
 };
 
-export function ScoresBoard({ today, initial }: { today: string; initial: Load }) {
+export function ScoresBoard({ today, initial, windowDays }: { today: string; initial: Load; windowDays: number }) {
+  const offsets = Array.from({ length: windowDays * 2 + 1 }, (_, i) => i - windowDays);
   const [date, setDate] = useState(today);
   const [filter, setFilter] = useState<ScoreFilter>("all");
   const [loads, setLoads] = useState<Record<string, Load>>({ [today]: initial });
@@ -37,7 +37,7 @@ export function ScoresBoard({ today, initial }: { today: string; initial: Load }
       })
       .catch(fail)
       .finally(() => { inflight.current.delete(d); });
-  }, []);
+  }, [setLoads]);
 
   // Load a day the first time it is opened (or retry one that failed earlier).
   useEffect(() => {
@@ -62,7 +62,7 @@ export function ScoresBoard({ today, initial }: { today: string; initial: Load }
   return (
     <div>
       <div role="tablist" aria-label="Match day" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-        {OFFSETS.map((o) => {
+        {offsets.map((o) => {
           const d = addDays(today, o);
           const active = d === date;
           return (

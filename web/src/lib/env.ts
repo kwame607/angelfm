@@ -32,6 +32,10 @@ const serverSchema = z.object({
   API_FOOTBALL_KEY: z.string().min(1).optional(),
   /** Optional tuning. Defaults suit the free plan (100 calls a day). See docs/SCORES.md. */
   SCORES_DAILY_BUDGET: z.coerce.number().int().min(1).max(100000).optional(),
+  // Days either side of today that /scores offers. Free plan = 1; paid plans can use up to 7.
+  SCORES_WINDOW_DAYS: z.coerce.number().int().min(1).max(7).optional(),
+  // League tables need a paid API-Football plan (free plans cannot read the current season).
+  SCORES_SHOW_TABLES: z.enum(["true", "false"]).optional(),
   SCORES_TTL_LIVE_SECONDS: z.coerce.number().int().min(30).max(86400).optional(),
   SCORES_TTL_IDLE_SECONDS: z.coerce.number().int().min(30).max(86400).optional(),
   SCORES_TTL_FUTURE_SECONDS: z.coerce.number().int().min(30).max(172800).optional(),

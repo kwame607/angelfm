@@ -28,6 +28,7 @@ function getService(): ScoresService | null {
     store: createSupabaseStore(),
     provider: createApiFootballProvider({ key: env.API_FOOTBALL_KEY!, baseUrl: env.API_FOOTBALL_BASE_URL }),
     dailyBudget: env.SCORES_DAILY_BUDGET ?? 90,
+    windowDays: env.SCORES_WINDOW_DAYS ?? 1,
     ttl: {
       liveMs: sec(env.SCORES_TTL_LIVE_SECONDS, DEFAULT_TTL.liveMs),
       idleMs: sec(env.SCORES_TTL_IDLE_SECONDS, DEFAULT_TTL.idleMs),
@@ -52,3 +53,9 @@ async function run<T>(fn: (s: ScoresService) => Promise<T>): Promise<ScoresOutco
 
 export const loadFixtures = (date: string): Promise<ScoresOutcome<FixturesResult>> => run((s) => s.getFixtures(date));
 export const loadStandings = (leagueId: number): Promise<ScoresOutcome<StandingsResult>> => run((s) => s.getStandings(leagueId));
+
+/** Page-level display settings (what the plan allows). */
+export function getScoresDisplay(): { windowDays: number; showTables: boolean } {
+  const env = getServerEnv();
+  return { windowDays: env.SCORES_WINDOW_DAYS ?? 1, showTables: env.SCORES_SHOW_TABLES === "true" };
+}
