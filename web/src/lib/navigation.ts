@@ -7,6 +7,7 @@ export interface NavItem {
 export const primaryNav: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "News", href: "/news" },
+  { label: "Scores", href: "/scores" },
   { label: "Programmes", href: "/programmes" },
   { label: "Presenters", href: "/presenters" },
   { label: "Listen Live", href: "/listen" },

@@ -34,6 +34,12 @@ No new credentials: uses the Supabase secret key and a public `media` bucket.
 | `R2_BUCKET` | Server only | Bucket name |
 | `R2_PUBLIC_BASE_URL` | Public URL | Custom domain (recommended, e.g. `media.<domain>`) or `r2.dev` URL |
 
+## Football scores (optional)
+
+| Variable | Exposure | Notes |
+|---|---|---|
+| `API_FOOTBALL_KEY` | Server only | dashboard.api-football.com → your key. Free plan 100 calls/day; see `SCORES.md` |
+
 ## 3. Hosting (needed Phase 6)
 
 - Vercel Pro account/team with access to the GitHub repository.

@@ -10,6 +10,8 @@ import { getPublicRadioConfig } from "@/lib/radio/config";
 import { Hero } from "@/components/radio/Hero";
 import { ArticleCard } from "@/components/news/ArticleCard";
 import Link from "next/link";
+import { Suspense } from "react";
+import { TodayStrip } from "@/components/scores/TodayStrip";
 import { ProgrammeTimetable } from "@/components/programmes/ProgrammeTimetable";
 import { PresenterCard } from "@/components/presenters/PresenterCard";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -83,6 +85,11 @@ export default async function HomePage() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <AdSlot placement="home_banner" />
       </div>
+
+      {/* Matchday scores (renders nothing when there are no matches or scores are off) */}
+      <Suspense fallback={null}>
+        <TodayStrip />
+      </Suspense>
 
       {/* More news */}
       {gridStories.length > 0 && (

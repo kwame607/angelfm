@@ -1,7 +1,7 @@
 -- Runs after both migrations. Any failed assertion aborts with a clear message.
 \set ON_ERROR_STOP on
 create schema t;
-grant usage on schema t to anon, authenticated;
+grant usage on schema t to anon, authenticated, service_role;
 
 create function t.ok(cond boolean, msg text) returns void language plpgsql as $$
 begin
@@ -24,7 +24,7 @@ end $$;
 create function t.count(tbl text) returns bigint language plpgsql as $$
 declare n bigint; begin execute format('select count(*) from %s', tbl) into n; return n; end $$;
 
-grant execute on all functions in schema t to anon, authenticated;
+grant execute on all functions in schema t to anon, authenticated, service_role;
 
 -- ---------------------------------------------------------------- fixtures (superuser)
 insert into auth.users (id, email) values
@@ -131,5 +131,31 @@ reset role;
 select pg_sleep(0.05);
 update public.categories set name = 'Local News' where slug = 'local';
 select t.ok((select updated_at > created_at from public.categories where slug = 'local'), 'updated_at is bumped by the trigger');
+
+-- ---------------------------------------------------------------- football scores cache (private tables)
+insert into public.scores_cache (cache_key, payload, fetched_at) values ('fixtures:2026-11-30', '{"fixtures":[]}', now());
+set role anon;
+select t.fails('select * from public.scores_cache', 'anon cannot read the scores cache');
+select t.fails($$insert into public.scores_cache (cache_key) values ('x')$$, 'anon cannot write the scores cache');
+select t.fails('select * from public.api_usage', 'anon cannot read the API usage counter');
+select t.fails($$select public.spend_api_call('2026-11-30', 90)$$, 'anon cannot spend API calls');
+reset role;
+set role authenticated;
+select t.fails('select * from public.scores_cache', 'signed-in users cannot read the scores cache');
+select t.fails($$update public.api_usage set calls = 0$$, 'signed-in users cannot reset the API usage counter');
+select t.fails($$select public.spend_api_call('2026-11-30', 90)$$, 'signed-in users cannot spend API calls');
+reset role;
+set role service_role;
+select t.ok((select count(*) from public.scores_cache) = 1, 'service role can read the scores cache');
+select t.ok(public.spend_api_call('2026-11-30', 2), 'budget: first call allowed');
+select t.ok(public.spend_api_call('2026-11-30', 2), 'budget: second call allowed');
+select t.ok(not public.spend_api_call('2026-11-30', 2), 'budget: third call refused');
+select t.ok(not public.spend_api_call('2026-11-30', 2), 'budget: refused calls stay refused');
+select t.ok((select calls from public.api_usage where day = '2026-11-30') = 2, 'budget: refused attempts are not counted');
+select t.ok(public.spend_api_call('2026-12-01', 2), 'budget: a new day starts fresh');
+select t.ok(not public.spend_api_call('2026-12-02', 0), 'budget: zero allowance blocks everything');
+select t.ok(not public.spend_api_call('2026-12-02', null), 'budget: missing allowance blocks everything');
+reset role;
+select t.fails($$insert into public.scores_cache (cache_key) values ('')$$, 'empty cache key rejected');
 
 \echo ALL TESTS PASSED
