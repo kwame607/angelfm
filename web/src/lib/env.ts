@@ -28,6 +28,16 @@ const serverSchema = z.object({
   /** Optional override of the API address (local testing only). */
   ANTHROPIC_BASE_URL: z.url().optional(),
   STORAGE_BUCKET: z.string().regex(/^[a-z0-9][a-z0-9-]{1,62}$/).optional(),
+  /** Football scores (API-Football). Server-only. Leave unset to hide the scores features. */
+  API_FOOTBALL_KEY: z.string().min(1).optional(),
+  /** Optional tuning. Defaults suit the free plan (100 calls a day). See docs/SCORES.md. */
+  SCORES_DAILY_BUDGET: z.coerce.number().int().min(1).max(100000).optional(),
+  SCORES_TTL_LIVE_SECONDS: z.coerce.number().int().min(30).max(86400).optional(),
+  SCORES_TTL_IDLE_SECONDS: z.coerce.number().int().min(30).max(86400).optional(),
+  SCORES_TTL_FUTURE_SECONDS: z.coerce.number().int().min(30).max(172800).optional(),
+  SCORES_TTL_STANDINGS_SECONDS: z.coerce.number().int().min(60).max(172800).optional(),
+  /** Optional override of the API address (local testing only). Leave unset in production. */
+  API_FOOTBALL_BASE_URL: z.url().optional(),
 });
 
 /** Treat empty strings (as in a blank .env line) as unset. */
@@ -86,4 +96,10 @@ export function isSupabaseStorageConfigured(): boolean {
 
 export function isAiConfigured(): boolean {
   return Boolean(getServerEnv().ANTHROPIC_API_KEY);
+}
+
+/** Scores need the API key, plus the database (for the shared cache and call counter). */
+export function isScoresConfigured(): boolean {
+  const env = getServerEnv();
+  return Boolean(env.API_FOOTBALL_KEY && getPublicEnv().NEXT_PUBLIC_SUPABASE_URL && env.SUPABASE_SECRET_KEY);
 }

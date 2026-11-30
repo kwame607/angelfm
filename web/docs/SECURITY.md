@@ -5,7 +5,7 @@
 - **Public visitors** can only read published articles, active programmes/presenters, currently-live ads and public station details — enforced by Postgres Row Level Security, not only by the website.
 - **Single administrator.** Writes require a signed-in user with an `admin` profile (`is_admin()`). No public registration; the account is created by `npm run admin:create` with a hidden password prompt. No password is stored in code or env files.
 - **Defence in depth.** `proxy.ts` is only a convenience redirect. Every admin page and Server Action calls `requireAdmin()` again.
-- **Secret key** (`SUPABASE_SECRET_KEY`) is server-only (`server-only` import) and is used only by the setup script; the running app does not import it.
+- **Secret key** (`SUPABASE_SECRET_KEY`) is server-only (`server-only` import). It is used by the setup script and, inside the running app, only by server code that needs to bypass row level security: image uploads and the private football-scores cache (`src/lib/scores/store-supabase.ts`). It is never sent to the browser.
 - **Audit log** is append-only and records admin actions (never passwords).
 
 ## Input and output handling
