@@ -46,8 +46,8 @@ export function daysBetween(a: string, b: string): number {
 }
 
 /** A date the site is willing to serve: valid, and within MAX_DAYS_AWAY of today. */
-export function isServableDate(date: string, today: string): boolean {
-  return isValidDate(date) && Math.abs(daysBetween(date, today)) <= MAX_DAYS_AWAY;
+export function isServableDate(date: string, today: string, maxDays: number = MAX_DAYS_AWAY): boolean {
+  return isValidDate(date) && Math.abs(daysBetween(date, today)) <= maxDays;
 }
 
 export function tabLabel(date: string, today: string): string {

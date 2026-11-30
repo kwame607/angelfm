@@ -41,6 +41,13 @@ has fixtures and tables on your plan. Run it once, on a day you have calls to sp
 and fix any wrong ID in `leagues.ts`. If Ghana Premier League shows no coverage, API-Football
 cannot supply it and that league will simply be empty.
 
+## Free plan vs paid plan
+
+The free plan only serves **yesterday, today and tomorrow** and **no current-season
+league tables** (seasons 2022-2024 only). So by default `/scores` offers three day tabs
+and hides the tables section. After upgrading, set `SCORES_WINDOW_DAYS=3` (up to 7) and
+`SCORES_SHOW_TABLES=true`, and raise `SCORES_DAILY_BUDGET` (e.g. 7000), then redeploy.
+
 ## Known limits
 
 - The free plan can block current-season data. If `/scores` always errors, check the

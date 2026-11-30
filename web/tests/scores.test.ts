@@ -346,3 +346,20 @@ test("service: the provider is only ever asked for one day at a time, in Ghana t
   await svc.getFixtures("2026-12-01");
   assert.deepEqual(seen, [{ date: "2026-12-01", timezone: "Africa/Accra" }]);
 });
+
+test("service: the allowed day window is configurable (free plan = 1 day either side)", async () => {
+  const mk = (windowDays?: number) => {
+    let calls = 0;
+    const svc = createScoresService({ store: new MemoryStore(), now: () => new Date("2026-11-30T15:00:00Z"), windowDays, provider: { async call() { calls++; return []; } } });
+    return { svc, calls: () => calls };
+  };
+  const free = mk();
+  await free.svc.getFixtures("2026-12-01"); await free.svc.getFixtures("2026-11-29");
+  await assert.rejects(free.svc.getFixtures("2026-12-02"), (e: unknown) => (e as ScoresError).code === "bad_request");
+  await assert.rejects(free.svc.getFixtures("2026-11-28"), (e: unknown) => (e as ScoresError).code === "bad_request");
+  assert.equal(free.calls(), 2, "out-of-window days never reach the provider");
+  const paid = mk(3);
+  await paid.svc.getFixtures("2026-12-03");
+  await assert.rejects(paid.svc.getFixtures("2026-12-04"), (e: unknown) => (e as ScoresError).code === "bad_request");
+  assert.ok(isServableDate("2026-12-03", "2026-11-30", 3) && !isServableDate("2026-12-04", "2026-11-30", 3));
+});

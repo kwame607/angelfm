@@ -38,6 +38,8 @@ export interface ScoresOptions {
   provider: Provider;
   now?: () => Date;
   dailyBudget?: number;
+  /** How many days either side of today may be requested. Free API-Football plan: 1. */
+  windowDays?: number;
   ttl?: Ttl;
   errorBackoffMs?: number;
 }
@@ -59,6 +61,7 @@ export function createScoresService(opts: ScoresOptions): ScoresService {
   const { store, provider } = opts;
   const now = opts.now ?? (() => new Date());
   const budget = opts.dailyBudget ?? 90;
+  const windowDays = opts.windowDays ?? 1;
   const ttl = opts.ttl ?? DEFAULT_TTL;
   const backoffMs = opts.errorBackoffMs ?? 5 * 60_000;
   const inflight = new Map<string, Promise<{ value: unknown; fetchedAt: string }>>();
@@ -136,7 +139,7 @@ export function createScoresService(opts: ScoresOptions): ScoresService {
   return {
     async getFixtures(date) {
       const today = ghanaDate(now());
-      if (!isServableDate(date, today)) throw new ScoresError("bad_request", "date out of range");
+      if (!isServableDate(date, today, windowDays)) throw new ScoresError("bad_request", "date out of range");
       const r = await serve(
         `fixtures:${date}`,
         isFixturesPayload,
