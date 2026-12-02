@@ -19,7 +19,7 @@ function Chip({ article, onDark = false }: { article: Article; onDark?: boolean 
   );
 }
 
-export function ArticleCard({ article, variant = "standard", priority = false }: { article: Article; variant?: Variant; priority?: boolean }) {
+export function ArticleCard({ article, variant = "standard", priority = false, headingAs: H = "h3" }: { article: Article; variant?: Variant; priority?: boolean; headingAs?: "h2" | "h3" }) {
   const href = `/news/${article.slug}`;
 
   if (variant === "compact") {
@@ -29,9 +29,9 @@ export function ArticleCard({ article, variant = "standard", priority = false }:
           {article.imageUrl && <Image src={article.imageUrl} alt="" fill sizes="80px" className="object-cover" />}
         </div>
         <div className="min-w-0">
-          <h3 className="text-base font-bold leading-snug">
+          <H className="text-base font-bold leading-snug">
             <Link href={href} className="after:absolute after:inset-0">{article.title}</Link>
-          </h3>
+          </H>
           <p className="mt-1 text-xs text-muted">
             {article.category.name} · <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
           </p>
@@ -48,9 +48,9 @@ export function ArticleCard({ article, variant = "standard", priority = false }:
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8">
           <Chip article={article} onDark />
-          <h3 className="mt-3 max-w-3xl text-3xl font-extrabold leading-tight sm:text-5xl">
+          <H className="mt-3 max-w-3xl text-3xl font-extrabold leading-tight sm:text-5xl">
             <Link href={href} className="after:absolute after:inset-0">{article.title}</Link>
-          </h3>
+          </H>
           <p className="mt-3 hidden max-w-2xl text-white/80 sm:block">{article.excerpt}</p>
           <p className="mt-3 text-sm text-white/70">
             {article.author && <span>{article.author} · </span>}
@@ -67,9 +67,9 @@ export function ArticleCard({ article, variant = "standard", priority = false }:
         sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
       <div>
         <Chip article={article} />
-        <h3 className="mt-2.5 text-xl font-bold leading-snug">
+        <H className="mt-2.5 text-xl font-bold leading-snug">
           <Link href={href} className="after:absolute after:inset-0 group-hover:underline decoration-2 underline-offset-4">{article.title}</Link>
-        </h3>
+        </H>
         <p className="mt-2 line-clamp-2 text-sm text-muted">{article.excerpt}</p>
         <p className="mt-2 text-xs text-muted">
           {article.author && <span>{article.author} · </span>}
