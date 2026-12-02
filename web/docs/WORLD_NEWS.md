@@ -7,7 +7,7 @@ still publishing.
 
 ## What is and is not shown
 
-Headline, summary (max 280 characters, plain text), link and the source's credit.
+Headline, summary (max 280 characters, plain text), link and the source's credit. The page shows one featured card (with our own world map, `public/brand/world-map.svg`, drawn from Natural Earth public-domain data with Accra marked) and the rest as a plain list.
 **Never** the article text and **never** images: that keeps the site inside what
 publishers' terms generally allow and avoids wire-agency and photo rights.
 
