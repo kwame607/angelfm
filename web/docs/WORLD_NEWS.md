@@ -13,7 +13,7 @@ publishers' terms generally allow and avoids wire-agency and photo rights.
 
 ## How it works
 
-Vercel Cron calls `/api/cron/feeds` every 30 minutes (`vercel.json`). The route requires
+Vercel Cron calls `/api/cron/feeds` once a day (`vercel.json`; the free Hobby plan allows nothing more often). For refreshes every 30 minutes, the free GitHub Actions job `.github/workflows/refresh-world-news.yml` calls the same route; set the `CRON_SECRET` secret and `SITE_URL` variable in GitHub (details at the top of that file). The route requires
 `Authorization: Bearer $CRON_SECRET`, fetches each enabled feed, cleans it, and stores
 the headlines in `feed_items` (kept 30 days, 30 per feed). Visitors only ever read the
 stored rows; a slow or broken source cannot slow the site. A failed fetch is recorded
@@ -29,7 +29,7 @@ are old, future-dated, off-domain, duplicated or mostly non-Latin script are ski
 1. Apply the migration **before** merging: `npx supabase db push`
    (`20261202000006_world_news.sql` and `…07_world_news_voa_live_feed.sql`; they add Voice of America feeds).
 2. Vercel → Environment Variables: `CRON_SECRET` (any random 16+ characters; mark Sensitive). Redeploy.
-   Cron jobs need a Vercel plan that includes them (Pro does).
+   Hobby allows daily cron only; use the GitHub job for more frequent refreshes (or Vercel Pro).
 3. Open `/admin/feeds` and press **Refresh now** to fetch the first headlines without
    waiting for the schedule. Then check `/world`.
 
