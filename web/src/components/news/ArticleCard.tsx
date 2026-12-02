@@ -10,7 +10,7 @@ function Chip({ article, onDark = false }: { article: Article; onDark?: boolean 
   return (
     <Link
       href={`/news/category/${article.category.slug}`}
-      className={`relative z-10 inline-block rounded-full px-3 py-1 text-xs font-bold transition-colors ${
+      className={`relative z-10 inline-block rounded-md px-2.5 py-1 text-xs font-bold transition-colors ${
         onDark ? "bg-white/15 text-white backdrop-blur hover:bg-white/25" : "bg-chip text-body hover:bg-rule"
       }`}
     >

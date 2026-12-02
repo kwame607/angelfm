@@ -10,7 +10,7 @@ import { formatDate } from "@/lib/format";
 
 function WorldTag() {
   return (
-    <span className="inline-block rounded-full bg-angel-gold px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-black">
+    <span className="inline-block rounded-md bg-angel-gold px-2.5 py-1 text-xs font-bold text-black">
       World news
     </span>
   );
@@ -29,7 +29,7 @@ export function WorldLead({ item: h }: { item: WorldHeadline }) {
   return (
     <article
       className="group relative isolate overflow-hidden rounded-[1.75rem] text-white"
-      style={{ backgroundColor: "var(--color-navy)", backgroundImage: "radial-gradient(circle at 85% 15%, rgba(244,180,0,0.35), transparent 55%)" }}
+      style={{ backgroundColor: "var(--color-navy)" }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- our own static SVG; nothing to optimise */}
       <img
@@ -46,7 +46,7 @@ export function WorldLead({ item: h }: { item: WorldHeadline }) {
             href={h.creditUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="relative z-10 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white backdrop-blur transition-colors hover:bg-white/25"
+            className="relative z-10 rounded-md bg-white/15 px-2.5 py-1 text-xs font-bold text-white backdrop-blur transition-colors hover:bg-white/25"
           >
             {h.creditText}
           </a>

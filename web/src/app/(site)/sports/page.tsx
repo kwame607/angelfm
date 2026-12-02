@@ -47,7 +47,7 @@ async function SportsNews() {
     <section className="mt-14" aria-labelledby="sports-news-heading">
       <div className="mb-5 flex items-end justify-between gap-4">
         <h2 id="sports-news-heading" className="text-2xl font-extrabold">Latest sports news</h2>
-        <Link href="/news/category/sports" className="shrink-0 rounded-full border border-rule bg-surface px-4 py-2 text-sm font-semibold transition-colors hover:border-body">All sports news</Link>
+        <Link href="/news/category/sports" className="shrink-0 rounded-lg border border-rule bg-surface px-4 py-2 text-sm font-semibold transition-colors hover:border-body">All sports news</Link>
       </div>
       <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {articles.map((a) => <ArticleCard key={a.slug} article={a} />)}

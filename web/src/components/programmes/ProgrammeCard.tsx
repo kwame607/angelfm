@@ -8,7 +8,7 @@ export function ProgrammeCard({ programme, presenterNames = [] }: { programme: P
     <article className="group relative flex flex-col overflow-hidden rounded-3xl border border-rule bg-surface p-3 transition-shadow hover:shadow-xl hover:shadow-black/5">
       <MediaFrame src={programme.imageUrl} alt="" ratio="aspect-[16/9]" zoom sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="!rounded-2xl" />
       <div className="px-2 pb-2 pt-4">
-        <p className="inline-flex items-center gap-2 rounded-full bg-chip px-3 py-1 text-xs font-bold">
+        <p className="inline-flex items-center gap-2 rounded-md bg-chip px-2.5 py-1 text-xs font-bold">
           <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-angel-gold" />
           {formatDays(programme.days)}, {formatTime(programme.startTime)} to {formatTime(programme.endTime)}
         </p>

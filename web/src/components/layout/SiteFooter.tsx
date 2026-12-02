@@ -22,7 +22,6 @@ export async function SiteFooter() {
   return (
     <footer className="mt-10 px-3 pb-3 sm:px-6 sm:pb-6">
       <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-ink text-on-ink-muted sm:rounded-[2.5rem]">
-        <div aria-hidden className="absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-angel-red/25 blur-3xl" />
         <div className="relative grid gap-10 px-6 py-12 sm:px-12 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <p className="font-display text-4xl font-bold tracking-tight text-on-ink sm:text-5xl">Angel 96.1 FM</p>
@@ -54,7 +53,7 @@ export async function SiteFooter() {
               <ul className="mt-4 flex flex-wrap gap-2 text-sm">
                 {social.map((s) => (
                   <li key={s.platform}>
-                    <a href={s.url!} target="_blank" rel="noopener noreferrer" className="inline-block rounded-full border border-white/20 px-3 py-1 capitalize hover:border-angel-gold hover:text-angel-gold">{s.platform === "x" ? "X" : s.platform}</a>
+                    <a href={s.url!} target="_blank" rel="noopener noreferrer" className="inline-block rounded-lg border border-white/20 px-3 py-1.5 capitalize hover:border-angel-gold hover:text-angel-gold">{s.platform === "x" ? "X" : s.platform}</a>
                   </li>
                 ))}
               </ul>
