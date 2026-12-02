@@ -23,14 +23,14 @@ async function Headlines() {
   return (
     <>
       <WorldNewsList items={items} />
-      <p className="mt-4 text-xs text-muted">Headlines and short summaries come from the sources named. Follow the links to read the full stories on their websites.</p>
+      <p className="mt-10 border-t border-rule pt-4 text-xs text-muted">Headlines and short summaries come from the sources named. Follow the links to read the full stories on their websites.</p>
     </>
   );
 }
 
 export default function WorldPage() {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <SectionHeading title="World news" as="h1" subtitle="Headlines from international broadcasters. Our own reporting is on the News page." />
       <Suspense fallback={<div className="h-64 animate-pulse rounded-3xl bg-chip" aria-hidden />}>
         <Headlines />
