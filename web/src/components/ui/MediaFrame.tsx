@@ -28,7 +28,7 @@ export function MediaFrame({
   return (
     <div className={`relative w-full overflow-hidden rounded-2xl bg-ink ring-1 ring-inset ring-white/10 ${ratio} ${className}`}>
       {src ? (
-        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={`object-cover ${zoom ? "transition-transform duration-700 group-hover:scale-105" : ""}`} />
+        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={`object-cover object-[50%_30%] ${zoom ? "transition-transform duration-700 group-hover:scale-105" : ""}`} />
       ) : (
         <div className="absolute inset-0 flex items-end justify-center bg-ink-soft" aria-hidden>
           {!plain && <svg viewBox="0 0 120 40" className="mb-[18%] h-[28%] w-[44%] text-angel-gold/70" fill="currentColor">
