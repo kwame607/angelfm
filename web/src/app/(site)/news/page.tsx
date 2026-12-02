@@ -20,11 +20,11 @@ export default async function NewsPage() {
       <CategoryNav categories={categories} />
       {lead ? (
         <div className="space-y-8">
-          <ArticleCard article={lead} variant="lead" priority />
+          <ArticleCard article={lead} variant="lead" priority headingAs="h2" />
           <AdSlot placement="news_list_banner" />
           <div className="grid gap-8 pt-2 sm:grid-cols-2 lg:grid-cols-3">
             {rest.map((a) => (
-              <ArticleCard key={a.slug} article={a} />
+              <ArticleCard key={a.slug} article={a} headingAs="h2" />
             ))}
           </div>
         </div>
