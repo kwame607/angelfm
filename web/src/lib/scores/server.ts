@@ -1,5 +1,5 @@
 import "server-only";
-import { getServerEnv, isScoresConfigured } from "@/lib/env";
+import { getServerEnv, isScoresConfigured, missingScoresSettings } from "@/lib/env";
 import { createApiFootballProvider } from "./provider.ts";
 import { DEFAULT_TTL } from "./logic.ts";
 import { createScoresService, type ScoresService } from "./service.ts";
@@ -18,9 +18,16 @@ export type ScoresOutcome<T> =
   | { state: "error"; code: ScoresErrorCode };
 
 let service: ScoresService | null = null;
+let warnedMissing = false;
 
 function getService(): ScoresService | null {
-  if (!isScoresConfigured()) return null;
+  if (!isScoresConfigured()) {
+    if (!warnedMissing) {
+      warnedMissing = true;
+      console.warn(`[scores] not switched on: missing ${missingScoresSettings().join(", ")}. Add them in the hosting settings and redeploy.`);
+    }
+    return null;
+  }
   if (service) return service; // one instance per server, so simultaneous visitors share a refresh
   const env = getServerEnv();
   const sec = (v: number | undefined, fallback: number) => (v ? v * 1000 : fallback);

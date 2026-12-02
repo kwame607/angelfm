@@ -104,6 +104,16 @@ export function isAiConfigured(): boolean {
   return Boolean(getServerEnv().ANTHROPIC_API_KEY);
 }
 
+/** Names (never values) of the settings scores still need, for logs and diagnostics. */
+export function missingScoresSettings(): string[] {
+  const env = getServerEnv();
+  const missing: string[] = [];
+  if (!env.API_FOOTBALL_KEY) missing.push("API_FOOTBALL_KEY");
+  if (!getPublicEnv().NEXT_PUBLIC_SUPABASE_URL) missing.push("NEXT_PUBLIC_SUPABASE_URL");
+  if (!env.SUPABASE_SECRET_KEY) missing.push("SUPABASE_SECRET_KEY");
+  return missing;
+}
+
 /** Scores need the API key, plus the database (for the shared cache and call counter). */
 export function isScoresConfigured(): boolean {
   const env = getServerEnv();
