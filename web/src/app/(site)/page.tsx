@@ -93,13 +93,15 @@ export default async function HomePage() {
 
       {/* More news */}
       {gridStories.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+        <section className="border-y border-rule bg-surface/60">
+         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
           <SectionHeading title="Latest news" href="/news" />
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))]">
             {gridStories.map((a) => (
               <ArticleCard key={a.slug} article={a} />
             ))}
           </div>
+         </div>
         </section>
       )}
 
@@ -124,7 +126,7 @@ export default async function HomePage() {
       {presenters.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
           <SectionHeading title="Meet the presenters" href="/presenters" />
-          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(11rem,1fr))]">
             {presenters.slice(0, 4).map((p) => (
               <PresenterCard key={p.slug} presenter={p} />
             ))}

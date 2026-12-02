@@ -17,8 +17,9 @@ export function Hero() {
   return (
     <section className="px-3 pt-4 sm:px-6">
       <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-ink text-on-ink sm:rounded-[2.5rem]">
+        <div aria-hidden className="rays pointer-events-none absolute inset-0" />
         <div className="relative grid gap-8 px-6 pb-8 pt-10 sm:px-12 sm:pt-14 md:grid-cols-[1.15fr_1fr] md:items-center md:gap-4 md:pb-10">
-          <div>
+          <div className="rise">
             <h1 className="text-5xl font-bold leading-[1.02] sm:text-7xl lg:text-8xl">
               <span className="sr-only">{config.stationName}: </span>
               {config.tagline.replace(/^…?/, "…")}
@@ -52,7 +53,7 @@ export function Hero() {
             </div>
           </div>
 
-          <div className="relative md:text-right" aria-hidden>
+          <div className="rise rise-2 relative md:text-right" aria-hidden>
             <p className="select-none font-display text-[7.5rem] font-extrabold leading-none tracking-tighter text-angel-gold sm:text-[10rem] lg:text-[13rem]">
               {freq}
             </p>
@@ -64,7 +65,11 @@ export function Hero() {
         <div className="relative mx-6 flex h-14 items-end sm:mx-12 sm:h-20">
           {active ? <SoundBars className="h-full w-full text-angel-gold/80" /> : <div aria-hidden className="h-px w-full bg-white/15" />}
         </div>
-        <div className="h-8" />
+        <nav aria-label="Quick links" className="relative flex flex-wrap gap-2 px-6 pb-8 pt-4 sm:px-12">
+          {[["Latest news", "/news"], ["Sports", "/sports"], ["World", "/world"], ["Programmes", "/programmes"]].map(([label, href]) => (
+            <Link key={href} href={href} className="inline-flex min-h-10 items-center rounded-full border border-white/15 px-4 text-sm font-semibold text-on-ink transition-colors hover:border-angel-gold hover:text-angel-gold">{label}</Link>
+          ))}
+        </nav>
       </div>
     </section>
   );

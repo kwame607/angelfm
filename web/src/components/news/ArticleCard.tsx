@@ -62,10 +62,10 @@ export function ArticleCard({ article, variant = "standard", priority = false, h
   }
 
   return (
-    <article className="group relative flex flex-col gap-4">
+    <article className="group relative flex flex-col gap-4 rounded-2xl border border-rule bg-surface p-3 transition-shadow duration-300 hover:shadow-[0_14px_34px_-16px_rgba(0,0,0,0.35)]">
       <MediaFrame src={article.imageUrl} alt={article.imageAlt} ratio="aspect-[3/2]" priority={priority} zoom
         sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
-      <div>
+      <div className="px-1 pb-1">
         <Chip article={article} />
         <H className="mt-2.5 text-xl font-bold leading-snug">
           <Link href={href} className="after:absolute after:inset-0 group-hover:underline decoration-2 underline-offset-4">{article.title}</Link>
