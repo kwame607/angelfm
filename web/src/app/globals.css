@@ -169,3 +169,14 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
 .article-body a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
 .article-body img { max-width: 100%; height: auto; }
 .article-body hr { border: 0; border-top: 1px solid var(--color-rule); margin: 2rem 0; }
+
+/* Sunburst from the station logo: faint gold rays fanning out from behind the frequency. */
+.rays {
+  background: repeating-conic-gradient(from 0deg at 78% 55%, rgb(244 180 0 / 0.10) 0deg 6deg, transparent 6deg 18deg);
+  -webkit-mask-image: radial-gradient(circle at 78% 55%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(circle at 78% 55%, #000 0%, transparent 70%);
+}
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.rise-2 { animation-delay: 0.12s; }
+.rise-3 { animation-delay: 0.24s; }

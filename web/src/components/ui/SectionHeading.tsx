@@ -18,6 +18,7 @@ export function SectionHeading({
   return (
     <div className="mb-7 flex items-end justify-between gap-4">
       <div>
+        <span aria-hidden className="mb-3 block h-1 w-10 rounded-full bg-angel-gold" />
         <Tag className="text-3xl font-extrabold sm:text-4xl">{title}</Tag>
         {subtitle && <p className="mt-1.5 max-w-xl text-muted">{subtitle}</p>}
       </div>
