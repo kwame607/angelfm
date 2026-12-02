@@ -6,7 +6,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [slugs, categories, presenters, programmes] = await Promise.all([
     getAllArticleSlugs(), getCategories(), getPresenters(), getProgrammes(),
   ]);
-  const fixed = ["/", "/news", "/scores", "/listen", "/programmes", "/presenters"].map((p) => ({ url: absoluteUrl(p) }));
+  const fixed = ["/", "/news", "/sports", "/listen", "/programmes", "/presenters"].map((p) => ({ url: absoluteUrl(p) }));
   return [
     ...fixed,
     ...categories.map((c) => ({ url: absoluteUrl(`/news/category/${c.slug}`) })),

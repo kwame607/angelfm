@@ -56,6 +56,10 @@ const nextConfig: NextConfig = {
       { source: "/admin/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ];
   },
+  // The sports page used to live at /scores.
+  async redirects() {
+    return [{ source: "/scores", destination: "/sports", permanent: true }];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   images: { remotePatterns: [...r2RemotePattern(), ...supabaseRemotePattern()] },

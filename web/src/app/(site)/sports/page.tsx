@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { getLatestArticles } from "@/lib/content";
+import { ArticleCard } from "@/components/news/ArticleCard";
+import Link from "next/link";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ScoresBoard } from "@/components/scores/ScoresBoard";
 import { StandingsTable } from "@/components/scores/StandingsTable";
@@ -9,9 +12,9 @@ import { ghanaDate } from "@/lib/scores/logic.ts";
 import { getScoresDisplay, loadFixtures } from "@/lib/scores/server";
 
 export const metadata: Metadata = {
-  title: "Scores",
-  description: "Live football scores: Ghana Premier League, Europe's top five leagues, European cups and international matches including the Black Stars.",
-  alternates: { canonical: "/scores" },
+  title: "Sports",
+  description: "Sports on Angel 96.1 FM: football scores (Ghana Premier League, Europe's top five leagues, European cups, the Black Stars) and the latest sports news.",
+  alternates: { canonical: "/sports" },
 };
 
 async function Board() {
@@ -36,12 +39,32 @@ async function Board() {
   );
 }
 
-export default function ScoresPage() {
+/** Latest stories from the newsroom's "sports" category. Renders nothing if there are none. */
+async function SportsNews() {
+  const articles = await getLatestArticles(6, "sports");
+  if (articles.length === 0) return null;
+  return (
+    <section className="mt-14" aria-labelledby="sports-news-heading">
+      <div className="mb-5 flex items-end justify-between gap-4">
+        <h2 id="sports-news-heading" className="text-2xl font-extrabold">Latest sports news</h2>
+        <Link href="/news/category/sports" className="shrink-0 rounded-full border border-rule bg-surface px-4 py-2 text-sm font-semibold transition-colors hover:border-body">All sports news</Link>
+      </div>
+      <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {articles.map((a) => <ArticleCard key={a.slug} article={a} />)}
+      </div>
+    </section>
+  );
+}
+
+export default function SportsPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <SectionHeading title="Scores" as="h1" subtitle="Ghana Premier League, Europe's top five leagues, European cups and international football. Times are Ghana time." />
+      <SectionHeading title="Sports" as="h1" subtitle="Football scores: Ghana Premier League, Europe's top five leagues, European cups and the Black Stars, plus the latest sports news. Times are Ghana time." />
       <Suspense fallback={<div className="h-64 animate-pulse rounded-3xl bg-chip" aria-hidden />}>
         <Board />
+      </Suspense>
+      <Suspense fallback={null}>
+        <SportsNews />
       </Suspense>
       <p className="mt-10 text-xs text-muted">Football data provided by API-Football.</p>
     </div>

@@ -1,6 +1,6 @@
 # Football scores
 
-`/scores` and the homepage "Today's football" strip show the Ghana Premier League,
+`/sports` (formerly `/scores`, which redirects) and the homepage "Today's football" strip show the Ghana Premier League,
 Europe's top five leagues, European cups, international matches (every Black Stars
 game) and CAF club cups, with league tables.
 
@@ -24,7 +24,7 @@ Refresh times: matches live or about to start 5 min, otherwise 30 min for today,
 1. Apply the migration **before** merging: `npx supabase db push`.
 2. Vercel → Environment Variables: `API_FOOTBALL_KEY` (mark Sensitive) and, on the
    free plan, leave `SCORES_DAILY_BUDGET` blank (90). Paid Pro plan: `7000`.
-3. Redeploy. Until the key is set, `/scores` shows "not switched on yet" and the
+3. Redeploy. Until the key is set, `/sports` shows "not switched on yet" and the
    homepage strip stays hidden.
 
 Locally: put the same values in `web/.env.local`.
@@ -44,14 +44,21 @@ cannot supply it and that league will simply be empty.
 ## Free plan vs paid plan
 
 The free plan only serves **yesterday, today and tomorrow** and **no current-season
-league tables** (seasons 2022-2024 only). So by default `/scores` offers three day tabs
+league tables** (seasons 2022-2024 only). So by default `/sports` offers three day tabs
 and hides the tables section. After upgrading, set `SCORES_WINDOW_DAYS=3` (up to 7) and
 `SCORES_SHOW_TABLES=true`, and raise `SCORES_DAILY_BUDGET` (e.g. 7000), then redeploy.
 
 ## Known limits
 
-- The free plan can block current-season data. If `/scores` always errors, check the
+- The free plan can block current-season data. If `/sports` always errors, check the
   server log for a `[scores] provider:` line and the coverage script output.
 - The budget counter resets at midnight Ghana time (UTC).
 - Logos are only accepted from `*.api-sports.io`.
 - Credit shown on the page: "Football data provided by API-Football".
+
+## Sports news
+
+Below the scores, `/sports` lists the latest six stories from the news category whose
+slug is **`sports`**. Create that category in the admin (name "Sports", slug `sports`)
+and put sports stories in it; the section appears automatically and is hidden while the
+category is empty.
