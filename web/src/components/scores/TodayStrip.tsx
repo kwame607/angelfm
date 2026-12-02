@@ -14,12 +14,12 @@ export async function TodayStrip() {
   if (picks.length === 0) return null;
   return (
     <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
-      <SectionHeading title="Today's football" href="/scores" linkLabel="All scores" />
+      <SectionHeading title="Today's football" href="/sports" linkLabel="All sports" />
       <ul className="divide-y divide-rule overflow-hidden rounded-3xl border border-rule bg-surface">
         {picks.map((f) => <MatchRow key={f.id} fixture={f} />)}
       </ul>
       <p className="mt-2 text-xs text-muted">
-        <Link href="/scores" className="hover:underline">Football data provided by API-Football</Link>
+        <Link href="/sports" className="hover:underline">Football data provided by API-Football</Link>
       </p>
     </section>
   );
