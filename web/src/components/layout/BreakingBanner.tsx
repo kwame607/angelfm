@@ -39,7 +39,7 @@ export function BreakingBanner({ items }: { items: BreakingItem[] }) {
   return (
     <section aria-label="Breaking news" data-testid="breaking-banner" className="bg-angel-gold text-ink">
       <div className="mx-auto flex max-w-7xl items-start gap-3 px-4 py-2 sm:px-6">
-        <span className="mt-0.5 shrink-0 rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold text-on-ink">Breaking</span>
+        <span className="mt-0.5 shrink-0 rounded-md bg-ink px-2.5 py-0.5 text-xs font-bold text-on-ink">Breaking</span>
         <ul className="min-w-0 flex-1 space-y-0.5 text-sm font-semibold">
           {list.map((i) => (
             <li key={i.slug} className="truncate"><Link href={`/news/${i.slug}`} className="hover:underline">{i.title}</Link></li>

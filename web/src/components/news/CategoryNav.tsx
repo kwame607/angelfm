@@ -7,7 +7,7 @@ export function CategoryNav({ categories, activeSlug }: { categories: Category[]
       <Link
         href={href}
         aria-current={active ? "page" : undefined}
-        className={`block whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+        className={`block whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
           active ? "bg-body text-paper" : "bg-chip text-body hover:bg-rule"
         }`}
       >

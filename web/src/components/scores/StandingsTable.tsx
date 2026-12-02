@@ -29,7 +29,7 @@ export function StandingsTable({ options }: { options: TableOption[] }) {
     <div>
       <label className="flex items-center gap-3 text-sm font-semibold">
         League
-        <select value={league} onChange={(e) => setLeague(Number(e.target.value))} className="rounded-full border border-rule bg-surface px-4 py-2 text-sm font-semibold">
+        <select value={league} onChange={(e) => setLeague(Number(e.target.value))} className="min-h-10 rounded-lg border border-rule bg-surface px-4 py-2 text-sm font-semibold">
           {options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
         </select>
       </label>
@@ -38,7 +38,7 @@ export function StandingsTable({ options }: { options: TableOption[] }) {
         {state.status === "error" && (
           <div className="rounded-3xl border border-dashed border-rule p-8 text-center">
             <p className="text-muted">We couldn&apos;t load this table just now.</p>
-            <button onClick={() => setAttempt((n) => n + 1)} className="mt-4 rounded-full border border-rule bg-surface px-4 py-2 text-sm font-semibold hover:border-body">Try again</button>
+            <button onClick={() => setAttempt((n) => n + 1)} className="mt-4 rounded-lg border border-rule bg-surface px-4 py-2 text-sm font-semibold hover:border-body">Try again</button>
           </div>
         )}
         {state.status === "ok" && state.data.groups.length === 0 && <p className="rounded-3xl border border-dashed border-rule p-8 text-center text-muted">No table available for this league yet.</p>}

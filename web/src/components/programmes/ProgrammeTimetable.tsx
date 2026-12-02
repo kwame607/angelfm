@@ -11,7 +11,7 @@ const PARTS: { id: DayPart | "all"; label: string }[] = [
   { id: "all", label: "All day" }, { id: "morning", label: "Morning" }, { id: "afternoon", label: "Afternoon" }, { id: "evening", label: "Evening" },
 ];
 
-const chip = (on: boolean) => `rounded-full px-4 py-2 text-sm font-semibold transition-colors ${on ? "bg-ink text-on-ink" : "bg-chip text-body hover:bg-rule"}`;
+const chip = (on: boolean) => `min-h-10 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${on ? "bg-ink text-on-ink" : "bg-chip text-body hover:bg-rule"}`;
 const range = (s: Slot<Programme>) => `${formatTime(s.programme.startTime.slice(0, 5))} to ${formatTime(s.programme.endTime.slice(0, 5))}`;
 
 /**
@@ -82,7 +82,7 @@ export function ProgrammeTimetable({ programmes, presenterNames }: { programmes:
                   <p className="text-sm font-semibold tabular-nums">{range(s)}{s.overnight && <span className="block text-xs font-normal text-muted">runs past midnight</span>}</p>
                   <div>
                     <h3 className="text-lg font-bold"><Link href={`/programmes/${s.programme.slug}`} className="hover:underline">{s.programme.title}</Link>
-                      {isNow(s) && <span className="ml-2 rounded-full bg-angel-gold px-2.5 py-0.5 align-middle font-sans text-xs font-bold text-ink">Scheduled now</span>}
+                      {isNow(s) && <span className="ml-2 rounded-md bg-angel-gold px-2.5 py-0.5 align-middle font-sans text-xs font-bold text-ink">Scheduled now</span>}
                     </h3>
                     {names(s.programme).length > 0 && <p className="text-sm text-muted">with {names(s.programme).join(", ")}</p>}
                     {s.programme.description && <p className="mt-1 line-clamp-2 text-sm text-muted">{s.programme.description}</p>}

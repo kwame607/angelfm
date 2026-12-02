@@ -16,7 +16,7 @@ export function ShareLinks({ url, title }: { url: string; title: string }) {
           href={l.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-full bg-chip px-4 py-2 text-sm font-semibold transition-colors hover:bg-body hover:text-paper"
+          className="rounded-lg bg-chip px-4 py-2 text-sm font-semibold transition-colors hover:bg-body hover:text-paper"
         >
           {l.label}
         </a>

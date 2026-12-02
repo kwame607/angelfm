@@ -67,7 +67,7 @@ export function ScoresBoard({ today, initial, windowDays }: { today: string; ini
           const active = d === date;
           return (
             <button key={d} role="tab" aria-selected={active} onClick={() => setDate(d)}
-              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${active ? "border-body bg-body text-surface" : "border-rule bg-surface hover:border-body"}`}>
+              className={`shrink-0 min-h-10 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors ${active ? "border-body bg-body text-surface" : "border-rule bg-surface hover:border-body"}`}>
               {tabLabel(d, today)}
             </button>
           );
@@ -77,7 +77,7 @@ export function ScoresBoard({ today, initial, windowDays }: { today: string; ini
       <div className="mt-3 flex flex-wrap gap-2" aria-label="Competition filter">
         {SCORE_FILTERS.map((f) => (
           <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}
-            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${filter === f ? "bg-angel-gold text-black" : "bg-chip text-muted hover:text-body"}`}>
+            className={`min-h-10 rounded-lg px-3.5 text-sm font-semibold transition-colors ${filter === f ? "bg-angel-gold text-black" : "bg-chip text-muted hover:text-body"}`}>
             {FILTER_LABEL[f]}
           </button>
         ))}
@@ -89,7 +89,7 @@ export function ScoresBoard({ today, initial, windowDays }: { today: string; ini
           <div className="rounded-3xl border border-dashed border-rule p-8 text-center">
             <p className="text-muted">{MESSAGES[cur.code] ?? MESSAGES.default}</p>
             {cur.code !== "not_configured" && cur.code !== "budget" && (
-              <button onClick={() => setLoads((p) => { const n = { ...p }; delete n[date]; return n; })} className="mt-4 rounded-full border border-rule bg-surface px-4 py-2 text-sm font-semibold hover:border-body">Try again</button>
+              <button onClick={() => setLoads((p) => { const n = { ...p }; delete n[date]; return n; })} className="mt-4 rounded-lg border border-rule bg-surface px-4 py-2 text-sm font-semibold hover:border-body">Try again</button>
             )}
           </div>
         )}

@@ -13,8 +13,6 @@ export function ListenPanel() {
 
   return (
     <div className="relative overflow-hidden rounded-[2rem] bg-ink text-on-ink">
-      <div aria-hidden className="absolute -left-24 top-10 h-80 w-80 rounded-full bg-angel-red/30 blur-3xl" />
-      <div aria-hidden className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-angel-gold/20 blur-3xl" />
       <div className="relative p-6 sm:p-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-display text-lg font-bold">{config.stationName}</p>
@@ -24,7 +22,7 @@ export function ListenPanel() {
             <StatusBadge tone="offline">Stream unavailable</StatusBadge>
           )}
         </div>
-        <p className="mt-4 bg-gradient-to-br from-angel-gold via-angel-gold-soft to-angel-red bg-clip-text font-display text-[6.5rem] font-extrabold leading-none tracking-tighter text-transparent sm:text-[10rem]">
+        <p className="mt-4 font-display text-[6.5rem] font-extrabold leading-none tracking-tighter text-angel-gold sm:text-[10rem]">
           {config.frequency.split(" ")[0]}
           <span className="ml-3 align-top font-display text-3xl tracking-widest text-on-ink-muted sm:text-5xl">FM</span>
         </p>
@@ -37,7 +35,7 @@ export function ListenPanel() {
                 type="button"
                 onClick={toggle}
                 aria-label={active ? "Pause" : "Play"}
-                className="flex h-20 w-20 items-center justify-center rounded-full bg-angel-gold text-ink shadow-[0_0_0_10px_rgba(244,180,0,0.18)] transition-transform hover:scale-105"
+                className="flex h-20 w-20 items-center justify-center rounded-full bg-angel-gold text-ink transition-transform hover:scale-105"
               >
                 <span className="scale-[1.9]"><PlayIcon playing={active} /></span>
               </button>
@@ -56,7 +54,9 @@ export function ListenPanel() {
               </div>
             </div>
 
-            <SoundBars className="h-16 text-angel-gold/80" />
+            <div className="flex h-16 items-end">
+              {active ? <SoundBars className="h-full w-full text-angel-gold/80" /> : <div aria-hidden className="h-px w-full bg-white/15" />}
+            </div>
 
             <label className="flex max-w-xs items-center gap-3 text-sm text-on-ink-muted">
               <span>Volume</span>
