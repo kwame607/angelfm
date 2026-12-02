@@ -31,6 +31,8 @@ const serverSchema = z.object({
   /** Football scores (API-Football). Server-only. Leave unset to hide the scores features. */
   API_FOOTBALL_KEY: z.string().min(1).optional(),
   /** Optional tuning. Defaults suit the free plan (100 calls a day). See docs/SCORES.md. */
+  // Shared secret Vercel Cron sends to /api/cron/* (set CRON_SECRET in Vercel; 16+ characters).
+  CRON_SECRET: z.string().min(16).optional(),
   SCORES_DAILY_BUDGET: z.coerce.number().int().min(1).max(100000).optional(),
   // Days either side of today that /sports offers. Free plan = 1; paid plans can use up to 7.
   SCORES_WINDOW_DAYS: z.coerce.number().int().min(1).max(7).optional(),

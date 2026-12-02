@@ -158,4 +158,36 @@ select t.ok(not public.spend_api_call('2026-12-02', null), 'budget: missing allo
 reset role;
 select t.fails($$insert into public.scores_cache (cache_key) values ('')$$, 'empty cache key rejected');
 
+-- ---------------------------------------------------------------- world news feeds
+-- (the migration seeds one enabled feed, "voa")
+insert into public.news_feeds (source_key, name, feed_url, credit_text, credit_url, enabled)
+  values ('offsrc', 'Off source', 'https://off.example.test/rss', 'Off', 'https://off.example.test', false);
+insert into public.feed_items (feed_id, guid, title, link, published_at)
+  select id, 'g-' || source_key, 'Headline ' || source_key, 'https://x.example.test/' || source_key, now() from public.news_feeds;
+set role anon;
+select t.ok(t.count('public.news_feeds') = 1, 'anon sees only enabled feeds');
+select t.ok(t.count('public.feed_items') = 1, 'anon sees only items of enabled feeds');
+select t.fails($$insert into public.feed_items (feed_id, guid, title, link, published_at) select id, 'x', 'Spam', 'https://x.test', now() from public.news_feeds limit 1$$, 'anon cannot insert headlines');
+select t.fails($$update public.news_feeds set enabled = false$$, 'anon cannot switch feeds off');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+select t.ok(t.count('public.news_feeds') = 1, 'a signed-in non-admin still sees only enabled feeds');
+update public.news_feeds set enabled = true;
+select t.ok((select count(*) from public.news_feeds) = 1, 'a non-admin cannot switch a feed on');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', false);
+select t.ok(t.count('public.news_feeds') = 2 and t.count('public.feed_items') = 2, 'admin sees every feed and item');
+update public.news_feeds set enabled = true where source_key = 'offsrc';
+select t.ok((select enabled from public.news_feeds where source_key = 'offsrc'), 'admin can switch a feed on');
+select t.fails($$update public.news_feeds set feed_url = 'https://evil.example.test/rss'$$, 'admin cannot change a feed address from the client');
+select t.fails($$update public.news_feeds set last_error = 'x'$$, 'admin cannot edit feed status from the client');
+select t.fails($$insert into public.news_feeds (source_key, name, feed_url, credit_text, credit_url) values ('new','n','https://n.test/rss','n','https://n.test')$$, 'admin cannot add feeds from the client');
+select t.fails($$delete from public.feed_items$$, 'admin cannot delete headlines from the client');
+reset role;
+select t.fails($$insert into public.news_feeds (source_key, name, feed_url, credit_text, credit_url) values ('bad','n','http://insecure.test/rss','n','https://n.test')$$, 'feed address must be https');
+select t.fails($$insert into public.feed_items (feed_id, guid, title, link, published_at) select id, 'j', 'T', 'javascript:alert(1)', now() from public.news_feeds limit 1$$, 'headline link must be https');
+select t.fails($$insert into public.feed_items (feed_id, guid, title, link, published_at) select feed_id, guid, 'Dup', link, now() from public.feed_items limit 1$$, 'the same headline cannot be stored twice for a feed');
+
 \echo ALL TESTS PASSED

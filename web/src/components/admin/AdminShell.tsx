@@ -15,6 +15,7 @@ const NAV: NavEntry[] = [
   { label: "Overview", href: "/admin", icon: <IconOverview /> },
   { label: "News", href: "/admin/news", icon: <IconNews />, children: [{ label: "All articles", href: "/admin/news" }, { label: "New article", href: "/admin/news/new" }] },
   { label: "Categories", href: "/admin/categories", icon: <IconTag /> },
+  { label: "World news", href: "/admin/feeds", icon: <IconNews /> },
   { label: "Programmes", href: "/admin/programmes", icon: <IconCalendar /> },
   { label: "Presenters", href: "/admin/presenters", icon: <IconUsers /> },
   { label: "Advertisements", href: "/admin/advertisements", icon: <IconMegaphone /> },
