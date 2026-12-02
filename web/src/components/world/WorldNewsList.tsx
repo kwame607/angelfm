@@ -29,6 +29,14 @@ function Globe({ className = "" }: { className?: string }) {
   );
 }
 
+function WorldTag({ className = "" }: { className?: string }) {
+  return (
+    <span className={`inline-block rounded-full bg-angel-gold px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-black ${className}`}>
+      World news
+    </span>
+  );
+}
+
 function SourceChip({ h, onDark = false }: { h: WorldHeadline; onDark?: boolean }) {
   return (
     <a
@@ -63,6 +71,7 @@ export function WorldLead({ item: h }: { item: WorldHeadline }) {
       <Globe className="pointer-events-none absolute -right-10 -top-10 h-64 w-64 text-white/10 sm:h-80 sm:w-80" />
       <div className="relative flex min-h-[18rem] flex-col justify-end p-5 sm:min-h-[22rem] sm:p-8">
         <div className="flex flex-wrap items-center gap-3">
+          <WorldTag />
           <SourceChip h={h} onDark />
           <span className="text-sm text-white/70"><time dateTime={h.publishedAt}>{formatDate(h.publishedAt)}</time></span>
         </div>
@@ -86,9 +95,7 @@ export function WorldCard({ item: h }: { item: WorldHeadline }) {
         style={{ backgroundColor: p.base, backgroundImage: `radial-gradient(circle at 85% 10%, ${p.glow}, transparent 60%)` }}
       >
         <Globe className="absolute -right-6 -top-6 h-40 w-40 text-white/10 transition-transform duration-500 group-hover:scale-110" />
-        <div className="absolute inset-x-0 bottom-0 p-4">
-          <p className="font-label text-sm font-bold uppercase tracking-widest text-angel-gold-soft">World news</p>
-        </div>
+        <WorldTag className="absolute left-4 top-4" />
       </div>
       <div>
         <SourceChip h={h} />
