@@ -17,6 +17,7 @@ Prerequisites done first: `ADMIN_SETUP.md` (Supabase + admin account) and
 | `STORAGE_BUCKET` | only if not using the default `media` bucket |
 | `ANTHROPIC_API_KEY` | **optional**, enables “Write with AI” in the news editor. Server-only: never prefix with `NEXT_PUBLIC_`. Create it at console.anthropic.com in the station's name and set a monthly spend limit there. `ANTHROPIC_MODEL` optionally overrides the model; do not set `ANTHROPIC_BASE_URL` in production |
 | `API_FOOTBALL_KEY` | **optional**, enables `/sports` and the homepage football strip (`docs/SCORES.md`). Server-only; mark Sensitive. Apply the scores migration first. `SCORES_DAILY_BUDGET` defaults to 90 (free plan) |
+| `CRON_SECRET` | **optional**, 16+ random characters; enables the 30-minute world-news refresh (`docs/WORLD_NEWS.md`). Server-only; mark Sensitive. Apply the world-news migration first |
 | `R2_…` (five variables) | **optional**, only if using Cloudflare R2 instead of Supabase Storage |
 
    Image hosts are allowed at **build time** from `NEXT_PUBLIC_SUPABASE_URL` (and `R2_PUBLIC_BASE_URL` if used): change either → redeploy. Do **not** set `R2_ENDPOINT` in production.
@@ -29,6 +30,7 @@ Prerequisites done first: `ADMIN_SETUP.md` (Supabase + admin account) and
 - [ ] Add categories, one article: it appears on `/` and `/news`; the yellow "Design preview" banner is gone.
 - [ ] Radio Settings: paste the real stream, press play on `/listen`, check the mobile mini-player stays while browsing.
 - [ ] `/sports` shows today's matches (or a clear message) and league tables load; run `npm run scores:check` once.
+- [ ] `/admin/feeds` → Refresh now; `/world` shows headlines (or a friendly empty message).
 - [ ] `/robots.txt` and `/sitemap.xml` load; submit the sitemap in Google Search Console.
 - [ ] Share an article link in WhatsApp: title, summary and image preview appear.
 - [ ] A made-up address such as `/news/xyz` returns the 404 page.
