@@ -16,3 +16,5 @@ See `web/docs/ADMIN_SETUP.md` for applying migrations to the real project.
 ## Optional demo data
 
 `supabase/seed/demo_programmes.sql` adds 12 demo programmes (from the original static site's placeholder timetable) so the weekly timetable can be seen working. These are not confirmed Angel FM shows. Replace them with the real schedule in the admin; the file ends with a ready-made delete statement.
+
+`supabase/seed/demo_news.sql` adds 12 generic demo stories (no real events or people, author "Demo Newsroom") plus the six standard categories, so the home and news pages can be tested with content. Paste it into the Supabase SQL Editor; it is safe to run twice. Remove them later with `delete from public.news_articles where author_name = 'Demo Newsroom';`.
