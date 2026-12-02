@@ -179,7 +179,7 @@ export default async function OverviewPage() {
               <dd className={`rounded-full px-3 py-1 text-xs font-bold ${o.system.database.ok ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>
                 {o.system.database.ok ? `Responding (${o.system.database.ms} ms)` : "Not responding"}</dd></div>
             <div><div className="flex items-center justify-between gap-3"><dt className="font-semibold">Image storage</dt>
-              <dd className="text-right text-muted">{o.system.storage.provider ?? "Not set up"}</dd></div>
+              <dd className="text-right text-muted">{o.system.storage.provider ?? ((o.system.storage.files ?? 0) > 0 ? "Uploads off on this server" : "Not set up")}</dd></div>
               <p className="mt-1 text-xs text-muted">
                 {o.system.storage.bytes === null ? "Usage unavailable" : `${formatBytes(o.system.storage.bytes)} used across ${o.system.storage.files ?? 0} file${o.system.storage.files === 1 ? "" : "s"}`}
               </p></div>
