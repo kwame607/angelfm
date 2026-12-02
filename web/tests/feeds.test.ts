@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cleanText, isMostlyLatin, normalizeLink, parseRss, type FeedItem } from "../src/lib/feeds/rss.ts";
+import { cleanText, isMostlyLatin, normalizeLink, parseRss, parseRssDetailed, type FeedItem } from "../src/lib/feeds/rss.ts";
 import { ingestAll, ingestFeed, type FeedStore, type FetchFn } from "../src/lib/feeds/ingest.ts";
 import { hostAllowed } from "../src/lib/feeds/sources.ts";
 
@@ -139,4 +139,22 @@ test("ingest: a database failure is reported, and one bad feed does not stop the
   const s2 = new Store();
   const results = await ingestAll([{ ...feed, id: "bad", sourceKey: "mystery" }, { ...feed, id: "good" }], { store: s2, fetchFn: okFetch(rss(item())), now: () => NOW });
   assert.deepEqual(results.map((r) => [r.feedId, r.ok]), [["bad", false], ["good", true]]);
+});
+
+test("the parser explains why items were skipped", () => {
+  const { items, stats } = parseRssDetailed(rss(
+    item({ title: "Good", link: "https://www.voanews.com/a/good/1.html" }),
+    item({ title: "Good copy", guid: "https://www.voanews.com/a/good/1.html", link: "https://www.voanews.com/a/good/1.html" }),
+    item({ title: "Old one", date: "Fri, 14 Mar 2025 22:05:55 -0400", link: "https://www.voanews.com/a/old/1.html" }),
+    item({ title: "Old two", date: "Thu, 13 Mar 2025 22:05:55 -0400", link: "https://www.voanews.com/a/old/2.html" }),
+    item({ title: "Elsewhere", link: "https://evil.example/a" }),
+    item({ title: "غانا تفوز", link: "https://www.voanews.com/a/ar/1.html" }),
+  ), { hosts: HOSTS, now: NOW });
+  assert.equal(items.length, 1);
+  assert.deepEqual(stats, { total: 6, kept: 1, tooOld: 2, unusable: 1, notEnglish: 1, duplicates: 1 });
+});
+test("ingest: a feed whose items are all stale saves nothing but says why", async () => {
+  const stale = rss(item({ date: "Fri, 14 Mar 2025 22:05:55 -0400" }), item({ date: "Thu, 13 Mar 2025 22:05:55 -0400", link: "https://www.voanews.com/a/o/2.html" }));
+  const r = await ingestFeed(feed, { store: new Store(), fetchFn: okFetch(stale), now: () => NOW });
+  assert.deepEqual([r.ok, r.saved, r.stats?.total, r.stats?.tooOld], [true, 0, 2, 2]);
 });

@@ -1,4 +1,4 @@
-import { parseRss, type FeedItem } from "./rss.ts";
+import { parseRssDetailed, type FeedItem, type ParseStats } from "./rss.ts";
 import { SOURCE_BY_KEY, hostAllowed } from "./sources.ts";
 
 /** A feed row as the ingester needs it. */
@@ -14,7 +14,7 @@ export type FetchFn = (url: string, init: { signal: AbortSignal; headers: Record
   Promise<{ ok: boolean; status: number; url: string; text: () => Promise<string>; headers: { get(name: string): string | null } }>;
 
 export interface IngestDeps { store: FeedStore; fetchFn?: FetchFn; now?: () => Date; timeoutMs?: number }
-export interface IngestResult { feedId: string; ok: boolean; saved: number; error?: string }
+export interface IngestResult { feedId: string; ok: boolean; saved: number; error?: string; stats?: ParseStats }
 
 const MAX_BYTES = 1_500_000;
 const KEEP_DAYS = 30;
@@ -53,10 +53,11 @@ export async function ingestFeed(feed: FeedRow, deps: IngestDeps): Promise<Inges
     }
 
     let items: FeedItem[];
-    try { items = parseRss(xml, { hosts: source.hosts, now: at }); } catch { return failure("the response was not a readable RSS feed"); }
+    let stats: ParseStats;
+    try { ({ items, stats } = parseRssDetailed(xml, { hosts: source.hosts, now: at })); } catch { return failure("the response was not a readable RSS feed"); }
     await deps.store.saveItems(feed.id, items, at);
     await deps.store.markFeed(feed.id, { ok: true }, at, keepSince);
-    return { feedId: feed.id, ok: true, saved: items.length };
+    return { feedId: feed.id, ok: true, saved: items.length, stats };
   } catch (e) {
     const known = e instanceof Error && !(e.name === "AbortError") ? e.message : e instanceof Error && e.name === "AbortError" ? "the source took too long to answer" : "unexpected error";
     const error = known.slice(0, 200);

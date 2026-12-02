@@ -65,6 +65,9 @@ const text = (v: unknown): string => {
   return "";
 };
 
+/** Why items were or were not kept (shown to the admin after "Refresh now"). */
+export interface ParseStats { total: number; kept: number; tooOld: number; unusable: number; notEnglish: number; duplicates: number }
+
 export interface ParseOptions { hosts: string[]; now: Date; limit?: number; maxAgeDays?: number }
 
 /**
@@ -73,6 +76,10 @@ export interface ParseOptions { hosts: string[]; now: Date; limit?: number; maxA
  * document is not RSS at all.
  */
 export function parseRss(xml: string, opts: ParseOptions): FeedItem[] {
+  return parseRssDetailed(xml, opts).items;
+}
+
+export function parseRssDetailed(xml: string, opts: ParseOptions): { items: FeedItem[]; stats: ParseStats } {
   const parser = new XMLParser({ ignoreAttributes: true, processEntities: false, trimValues: true, parseTagValue: false });
   let doc: unknown;
   try {
@@ -89,17 +96,19 @@ export function parseRss(xml: string, opts: ParseOptions): FeedItem[] {
   const oldest = now - (opts.maxAgeDays ?? MAX_AGE_DAYS) * DAY_MS;
   const seen = new Set<string>();
   const out: FeedItem[] = [];
+  const stats: ParseStats = { total: rows.length, kept: 0, tooOld: 0, unusable: 0, notEnglish: 0, duplicates: 0 };
   for (const r of rows) {
-    if (!r || typeof r !== "object") continue;
+    if (!r || typeof r !== "object") { stats.unusable++; continue; }
     const row = r as Record<string, unknown>;
     const title = cleanText(stripCdata(text(row.title)), MAX_TITLE);
     const link = normalizeLink(stripCdata(text(row.link)) || stripCdata(text(row.guid)), opts.hosts);
     const when = Date.parse(stripCdata(text(row.pubDate)));
-    if (!title || !link || !Number.isFinite(when)) continue;
-    if (when < oldest || when > now + DAY_MS) continue; // too old, or dated far in the future
-    if (!isMostlyLatin(title)) continue;
+    if (!title || !link || !Number.isFinite(when)) { stats.unusable++; continue; }
+    if (when < oldest) { stats.tooOld++; continue; }
+    if (when > now + DAY_MS) { stats.unusable++; continue; } // dated far in the future
+    if (!isMostlyLatin(title)) { stats.notEnglish++; continue; }
     const guid = (stripCdata(text(row.guid)) || link).slice(0, 500);
-    if (seen.has(guid)) continue;
+    if (seen.has(guid)) { stats.duplicates++; continue; }
     seen.add(guid);
     out.push({
       guid, title, link,
@@ -108,7 +117,9 @@ export function parseRss(xml: string, opts: ParseOptions): FeedItem[] {
     });
   }
   out.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-  return out.slice(0, opts.limit ?? MAX_ITEMS_PER_FEED);
+  const items = out.slice(0, opts.limit ?? MAX_ITEMS_PER_FEED);
+  stats.kept = items.length;
+  return { items, stats };
 }
 
 function stripCdata(s: string): string {

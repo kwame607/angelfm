@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { FeedManager } from "@/components/admin/FeedManager";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { requireAdmin } from "@/lib/auth/session";
@@ -7,6 +8,7 @@ import { buildFeedRows } from "@/lib/feeds/admin-view";
 export const metadata = { title: "World news" };
 
 export default async function FeedsPage() {
+  await connection(); // request-time data and clock: opt in before querying
   await requireAdmin();
   const supabase = await createClient();
   const [feeds, items] = await Promise.all([
