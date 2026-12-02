@@ -45,13 +45,13 @@ export function ArticleCard({ article, variant = "standard", priority = false, h
       <article className="group relative isolate overflow-hidden rounded-[1.75rem] bg-ink text-white">
         <MediaFrame src={article.imageUrl} alt={article.imageAlt} ratio="aspect-[4/5] sm:aspect-[16/10] lg:aspect-[16/9]" priority={priority} zoom plain className="!rounded-none"
           sizes="(min-width: 1024px) 66vw, 100vw" />
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/90 from-10% via-black/55 via-40% to-transparent to-75%" />
         <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8">
           <Chip article={article} onDark />
-          <H className="mt-3 max-w-3xl text-3xl font-extrabold leading-tight sm:text-5xl">
+          <H className={`mt-3 max-w-3xl font-extrabold leading-tight ${article.title.length > 55 ? "text-2xl sm:text-4xl" : "text-3xl sm:text-5xl"}`}>
             <Link href={href} className="after:absolute after:inset-0">{article.title}</Link>
           </H>
-          <p className="mt-3 hidden max-w-2xl text-white/80 sm:block">{article.excerpt}</p>
+          <p className="mt-3 hidden max-w-2xl text-white/85 sm:line-clamp-2">{article.excerpt}</p>
           <p className="mt-3 text-sm text-white/70">
             {article.author && <span>{article.author} · </span>}
             <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
