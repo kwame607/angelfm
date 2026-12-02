@@ -178,7 +178,7 @@ select t.ok((select count(*) from public.news_feeds) = 1, 'a non-admin cannot sw
 reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', false);
-select t.ok(t.count('public.news_feeds') = 2 and t.count('public.feed_items') = 2, 'admin sees every feed and item');
+select t.ok(t.count('public.news_feeds') = 3 and t.count('public.feed_items') = 3, 'admin sees every feed and item');
 update public.news_feeds set enabled = true where source_key = 'offsrc';
 select t.ok((select enabled from public.news_feeds where source_key = 'offsrc'), 'admin can switch a feed on');
 select t.fails($$update public.news_feeds set feed_url = 'https://evil.example.test/rss'$$, 'admin cannot change a feed address from the client');
@@ -186,6 +186,8 @@ select t.fails($$update public.news_feeds set last_error = 'x'$$, 'admin cannot 
 select t.fails($$insert into public.news_feeds (source_key, name, feed_url, credit_text, credit_url) values ('new','n','https://n.test/rss','n','https://n.test')$$, 'admin cannot add feeds from the client');
 select t.fails($$delete from public.feed_items$$, 'admin cannot delete headlines from the client');
 reset role;
+insert into public.news_feeds (source_key, name, feed_url, credit_text, credit_url) values ('voa', 'Second VOA feed', 'https://www.voanews.com/api/other', 'Voice of America', 'https://www.voanews.com');
+select t.ok(true, 'one publisher can have several feeds');
 select t.fails($$insert into public.news_feeds (source_key, name, feed_url, credit_text, credit_url) values ('bad','n','http://insecure.test/rss','n','https://n.test')$$, 'feed address must be https');
 select t.fails($$insert into public.feed_items (feed_id, guid, title, link, published_at) select id, 'j', 'T', 'javascript:alert(1)', now() from public.news_feeds limit 1$$, 'headline link must be https');
 select t.fails($$insert into public.feed_items (feed_id, guid, title, link, published_at) select feed_id, guid, 'Dup', link, now() from public.feed_items limit 1$$, 'the same headline cannot be stored twice for a feed');

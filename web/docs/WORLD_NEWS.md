@@ -27,7 +27,7 @@ are old, future-dated, off-domain, duplicated or mostly non-Latin script are ski
 ## Setting it up
 
 1. Apply the migration **before** merging: `npx supabase db push`
-   (`20261202000006_world_news.sql`; it adds Voice of America, switched on).
+   (`20261202000006_world_news.sql` and `…07_world_news_voa_live_feed.sql`; they add Voice of America feeds).
 2. Vercel → Environment Variables: `CRON_SECRET` (any random 16+ characters; mark Sensitive). Redeploy.
    Cron jobs need a Vercel plan that includes them (Pro does).
 3. Open `/admin/feeds` and press **Refresh now** to fetch the first headlines without
@@ -55,3 +55,8 @@ the public domain" and asks for credit. Its AP/AFP/Reuters stories and many phot
 be used commercially without permission beyond credit text, so the site shows a plain
 "Voice of America" credit and no logo. VOA's English services have been scaled back, so
 check `/admin/feeds`: if "Newest headline" is old, the feed has gone quiet.
+
+As of 2026-12-02 the VOA **Africa** feed is dead (newest story March 2025) and is switched
+off. The live **VOA World** feed carries English stories from VOA's language services
+(Iran, Iraq, China, Taiwan, Russia, US), with almost nothing about Africa or Ghana. For
+Africa-focused coverage another source is needed once its terms are cleared.
