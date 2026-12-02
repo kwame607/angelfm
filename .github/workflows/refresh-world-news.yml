@@ -1,0 +1,27 @@
+# Refreshes world-news headlines every 30 minutes by calling the site's feed route.
+# Vercel's free (Hobby) plan only allows one cron run per day (see web/vercel.json),
+# so this free GitHub job does the frequent refresh instead.
+#
+# One-time setup in GitHub -> Settings -> Secrets and variables -> Actions:
+#   Secret   CRON_SECRET  the same value as CRON_SECRET in Vercel
+#   Variable SITE_URL     your site address, e.g. https://angelfm.vercel.app (no trailing slash)
+# Until both exist this job does nothing. GitHub only runs schedules from the default branch.
+name: Refresh world news
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call feed route
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$SITE_URL" ] || [ -z "$CRON_SECRET" ]; then echo "SITE_URL / CRON_SECRET not set; skipping."; exit 0; fi
+          curl --fail-with-body --silent --show-error --max-time 120 \
+            -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/feeds"
