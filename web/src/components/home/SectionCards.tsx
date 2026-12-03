@@ -1,13 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 
-// To use a real photo instead of an illustration, save it in web/public/home/ and change the
-// `img` path below (e.g. "/home/football.jpg"). Photos are cropped to a square automatically.
+// Photos live in web/public/home/ (see CREDITS.md) and are cropped to a square automatically.
 const CARDS = [
-  { href: "/news", title: "Latest news", sub: "Stay informed, always", img: "/home/newspaper.svg", alt: "A folded newspaper" },
+  { href: "/news", title: "Latest news", sub: "Stay informed, always", img: "/home/newspaper.jpg", alt: "Stacked old newspapers" },
   { href: "/sports", title: "Sports", sub: "Live scores and more", img: "/home/football.jpg", alt: "A football" },
-  { href: "/world", title: "World news", sub: "Global stories", img: "/home/globe.svg", alt: "A globe centred on Africa" },
-  { href: "/programmes", title: "Programmes", sub: "Your favourite shows", img: "/home/microphone.svg", alt: "A studio microphone" },
+  { href: "/world", title: "World news", sub: "Global stories", img: "/home/globe.jpg", alt: "City lights on Earth seen from space" },
+  { href: "/programmes", title: "Programmes", sub: "Your favourite shows", img: "/home/microphone.jpg", alt: "A studio microphone" },
 ] as const;
 
 /** The four ways into the site, shown on the first screen. */
