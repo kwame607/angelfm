@@ -42,7 +42,7 @@ export function MediaPicker({ name, items, initialId, onAltSuggestion }: {
       <dialog ref={dialog} onClose={() => setOpen(false)} aria-label="Choose an image"
         className="m-auto max-h-[85vh] w-[min(56rem,92vw)] overflow-auto border border-rule bg-surface p-0 backdrop:bg-black/60">
         <div className="sticky top-0 flex items-center justify-between border-b border-rule bg-surface px-4 py-3">
-          <p className="font-display text-lg font-bold">Choose an image</p>
+          <p className="font-display text-lg font-semibold">Choose an image</p>
           <button type="button" onClick={() => setOpen(false)} className="rounded-sm border border-rule px-3 py-1 text-sm">Close</button>
         </div>
         {items.length ? (

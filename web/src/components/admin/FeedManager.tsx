@@ -19,7 +19,7 @@ function Row({ f }: { f: FeedRowData }) {
     <li className="space-y-3 px-4 py-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-bold">{f.name} <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-bold ${f.enabled ? "bg-green-100 text-green-800" : "bg-chip text-muted"}`}>{f.enabled ? "On" : "Off"}</span></p>
+          <p className="font-medium">{f.name} <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${f.enabled ? "bg-green-100 text-green-800" : "bg-chip text-muted"}`}>{f.enabled ? "On" : "Off"}</span></p>
           <p className="text-sm text-muted">Credit shown: {f.creditText}</p>
         </div>
         <div className="flex gap-2">

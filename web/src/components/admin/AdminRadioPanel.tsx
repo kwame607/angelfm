@@ -40,16 +40,14 @@ export function AdminRadioPanel({ stationName, frequency, tagline, streamUrl, st
     : { text: "No stream set up", cls: "text-on-ink-muted", dot: "bg-on-ink-muted" };
 
   return (
-    <section aria-labelledby="radio-status" className="relative overflow-hidden rounded-3xl bg-navy p-6 text-on-ink sm:p-7">
-      <div aria-hidden className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-angel-gold/15 blur-3xl" />
-      <div aria-hidden className="absolute -bottom-20 left-10 h-56 w-56 rounded-full bg-angel-red/25 blur-3xl" />
+    <section aria-labelledby="radio-status" className="relative overflow-hidden rounded-2xl bg-navy p-6 text-on-ink sm:p-7">
       <div className="relative">
-        <h2 id="radio-status" className="text-lg font-bold">Live radio status</h2>
-        <p role="status" aria-live="polite" className={`mt-4 flex items-center gap-2 text-lg font-bold ${badge.cls}`}>
+        <h2 id="radio-status" className="text-lg font-semibold">Live radio status</h2>
+        <p role="status" aria-live="polite" className={`mt-4 flex items-center gap-2 text-lg font-medium ${badge.cls}`}>
           <span aria-hidden className={`h-3 w-3 rounded-full ${badge.dot}`} /> {badge.text}
         </p>
-        <p className="mt-1 font-display text-3xl font-extrabold sm:text-4xl">{stationName}</p>
-        <p className="mt-1 text-on-ink-muted">{frequency} · <span className="italic">{tagline}</span></p>
+        <p className="mt-1 font-display text-3xl font-semibold sm:text-4xl">{stationName}</p>
+        <p className="mt-1 text-on-ink-muted">{frequency} · <span>{tagline}</span></p>
 
         {canPlay ? (
           <div className="mt-6 flex flex-wrap items-center gap-4">
@@ -77,7 +75,7 @@ export function AdminRadioPanel({ stationName, frequency, tagline, streamUrl, st
           <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10"><IconMusic className="h-5 w-5" /></span>
           <div className="min-w-0 text-sm">
             <p className="text-on-ink-muted">Now playing</p>
-            <p className="truncate font-bold">
+            <p className="truncate font-medium">
               {nowPlaying ? `${nowPlaying.artist ? nowPlaying.artist + " – " : ""}${nowPlaying.title}`
                 : hasMetadata ? "Unavailable: the provider did not return a track" : "Unavailable: no metadata address set"}
             </p>

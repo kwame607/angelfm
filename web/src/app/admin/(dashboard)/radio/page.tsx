@@ -18,7 +18,7 @@ export default async function RadioSettingsPage() {
         streamFormat: r?.stream_format ?? "mp3", provider: r?.streaming_provider ?? "", metadataUrl: r?.metadata_url ?? "", fallbackUrl: r?.fallback_stream_url ?? "",
       }} />
       <section className="mt-8 max-w-2xl border border-rule bg-surface p-4">
-        <h2 className="font-display text-lg font-bold">Test the saved stream</h2>
+        <h2 className="font-display text-lg font-semibold">Test the saved stream</h2>
         {canTest ? (
           <>
             <p className="mt-1 text-sm text-muted">Press play. If you hear the station, the address is correct. (This tests the <em>saved</em> address; save first.)</p>

@@ -54,7 +54,7 @@ export function MediaLibrary({ items, storageReady }: { items: MediaItem[]; stor
       )}
 
       <section className="border border-rule bg-surface p-4" aria-labelledby="upload-h">
-        <h2 id="upload-h" className="font-display text-lg font-bold">Upload images</h2>
+        <h2 id="upload-h" className="font-display text-lg font-semibold">Upload images</h2>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
           <Field label="Used for" htmlFor="folder">
             <select id="folder" value={folder} onChange={(e) => setFolder(e.target.value)} className={inputClass}>
