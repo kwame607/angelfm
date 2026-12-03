@@ -54,6 +54,18 @@ test("server tells Claude the editorial rules", () => {
   assert.match(client.getInstructions() ?? "", /never invent facts/i);
 });
 
+test("sports prompts exist and tell Claude to quote only exact words", async () => {
+  const names = (await client.listPrompts()).prompts.map((p) => p.name).sort();
+  assert.deepEqual(names, ["match_report", "post_match_interview"]);
+  const r = await client.getPrompt({ name: "post_match_interview", arguments: { transcript: "We were good.", speaker: "the coach", source: "the press conference" } });
+  const t = r.messages[0].content.text;
+  assert.match(t, /exact words/);
+  assert.match(t, /We were good\./);
+  const m = await client.getPrompt({ name: "match_report", arguments: { notes: "2-1, late winner" } });
+  assert.match(m.messages[0].content.text, /update_draft_article/);
+  assert.match(client.getInstructions() ?? "", /match-<id>/);
+});
+
 test("create_draft_article saves a sanitised DRAFT and never a published story", async () => {
   requests.length = 0;
   const r = await run("create_draft_article", { title: "Black Stars train ahead of friendly", body_html: '<p onclick="x()">Training began on Tuesday.</p><script>alert(1)</script>', category_slug: "local" });
