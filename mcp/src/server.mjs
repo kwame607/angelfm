@@ -1,0 +1,197 @@
+#!/usr/bin/env node
+// Angel 96.1 FM newsroom MCP server.
+//
+// Lets Claude (Claude Desktop, Claude Code, ...) draft and edit news stories in the
+// site's database so staff do not have to type them out by hand.
+//
+// Safety design:
+//  * DRAFTS ONLY. There is no publish or delete tool. A person reads each draft and
+//    presses Publish in the admin dashboard (Admin -> News).
+//  * Published stories cannot be changed from here.
+//  * Story HTML goes through the same allow-list sanitiser the website uses.
+//  * Runs on a staff member's own computer (stdio). The database key stays in that
+//    computer's environment and is never sent to Claude.
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
+import { htmlToText, keywords, makeExcerpt, sanitizeArticleHtml, slugify, uniqueSlug, SLUG_PATTERN } from "./lib.mjs";
+
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const key = process.env.SUPABASE_SECRET_KEY;
+if (!url || !key) {
+  console.error("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SECRET_KEY. See mcp/README.md.");
+  process.exit(1);
+}
+const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+
+const INSTRUCTIONS = `You help the Angel 96.1 FM newsroom (Ghana) write news drafts and save them as DRAFTS for an editor to review.
+
+Editorial rules:
+- Write only from material the person gives you (notes, a press release, a transcript, an interview). Never invent facts, quotes, names, numbers, places or dates. If something is missing or unclear, ask, or leave it out.
+- Attribute claims to their source ("according to ...", "said ..."). Quote people only if the person gave you their exact words.
+- Use clear, neutral, factual Ghanaian-English radio-news style: short sentences, the most important fact first, who/what/when/where up front.
+- Do not copy articles from other websites. If given another outlet's story as a source, write an original short piece in your own words and name the source.
+- Before creating a story, call check_duplicates so the same story is not saved twice.
+- Always save as a draft. You cannot publish. Tell the person the draft is waiting in Admin -> News for review, and list anything you were unsure about so the editor can check it.
+- Body HTML may use only: p, h2, h3, h4, strong, em, u, s, blockquote, ul, ol, li, a (https links), hr, br. The headline is the title field, so do not repeat it in the body.`;
+
+const server = new McpServer({ name: "angelfm-newsroom", version: "0.1.0" }, { instructions: INSTRUCTIONS });
+
+const text = (obj) => ({ content: [{ type: "text", text: typeof obj === "string" ? obj : JSON.stringify(obj, null, 2) }] });
+const fail = (message) => ({ isError: true, content: [{ type: "text", text: message }] });
+const SAFE_COLUMNS = "id,slug,title,excerpt,status,published_at,author_name,updated_at,categories(slug,name)";
+const flat = (r) => ({ id: r.id, slug: r.slug, title: r.title, excerpt: r.excerpt, status: r.status, published_at: r.published_at, author_name: r.author_name, updated_at: r.updated_at, category: r.categories?.slug ?? null });
+
+async function categoryId(slug) {
+  if (!slug) return { id: null };
+  const { data, error } = await db.from("categories").select("id").eq("slug", slug).maybeSingle();
+  if (error) return { error: error.message };
+  if (!data) return { error: `No category with slug "${slug}". Call list_categories to see the valid ones.` };
+  return { id: data.id };
+}
+
+async function mediaOk(id) {
+  if (!id) return true;
+  const { data } = await db.from("media").select("id,mime_type").eq("id", id).maybeSingle();
+  return Boolean(data && data.mime_type.startsWith("image/"));
+}
+
+async function audit(action, entityId, summary) {
+  const { error } = await db.from("audit_logs").insert({ actor_id: null, action, entity_type: "article", entity_id: entityId, summary, metadata: { via: "mcp" } });
+  if (error) console.error("[audit]", error.message);
+}
+
+const fields = {
+  title: z.string().trim().min(1).max(200).describe("Headline, 200 characters max."),
+  body_html: z.string().max(100000).describe("Story body as simple HTML (p, h2, h3, strong, em, blockquote, ul/ol/li, a). Do not repeat the headline."),
+  excerpt: z.string().trim().max(500).optional().describe("One- or two-sentence summary, 500 characters max. Leave out to use the opening of the story."),
+  category_slug: z.string().optional().describe("Category slug from list_categories, e.g. local, politics, business, sports."),
+  author_name: z.string().trim().max(120).optional().describe("Byline. Use the reporter's name if given, else leave out."),
+  featured_image_id: z.uuid().optional().describe("Image id from list_media."),
+  image_alt: z.string().trim().max(300).optional().describe("Short description of the featured image for screen readers."),
+  seo_title: z.string().trim().max(70).optional(),
+  seo_description: z.string().trim().max(200).optional(),
+};
+
+server.registerTool("list_categories", {
+  title: "List categories", description: "List the news categories (name and slug) a story can be filed under.",
+  inputSchema: {}, annotations: { readOnlyHint: true },
+}, async () => {
+  const { data, error } = await db.from("categories").select("name,slug").order("name");
+  return error ? fail(error.message) : text(data);
+});
+
+server.registerTool("list_articles", {
+  title: "List stories", description: "List recent stories (newest first), optionally filtered by status or a word in the title.",
+  inputSchema: { status: z.enum(["draft", "published"]).optional(), search: z.string().trim().max(80).optional(), limit: z.number().int().min(1).max(50).default(15) },
+  annotations: { readOnlyHint: true },
+}, async ({ status, search, limit }) => {
+  let q = db.from("news_articles").select(SAFE_COLUMNS).order("updated_at", { ascending: false }).limit(limit);
+  if (status) q = q.eq("status", status);
+  if (search) q = q.ilike("title", `%${search.replace(/[%_\\]/g, " ")}%`);
+  const { data, error } = await q;
+  return error ? fail(error.message) : text((data ?? []).map(flat));
+});
+
+server.registerTool("get_article", {
+  title: "Read a story", description: "Get the full text and details of one story by id or slug.",
+  inputSchema: { id: z.uuid().optional(), slug: z.string().optional() }, annotations: { readOnlyHint: true },
+}, async ({ id, slug }) => {
+  if (!id && !slug) return fail("Give an id or a slug.");
+  let q = db.from("news_articles").select(`${SAFE_COLUMNS},body_html,image_alt,featured_image_id,seo_title,seo_description`);
+  q = id ? q.eq("id", id) : q.eq("slug", slug);
+  const { data, error } = await q.maybeSingle();
+  if (error) return fail(error.message);
+  return data ? text({ ...flat(data), body_html: data.body_html, image_alt: data.image_alt, featured_image_id: data.featured_image_id, seo_title: data.seo_title, seo_description: data.seo_description }) : fail("Story not found.");
+});
+
+server.registerTool("check_duplicates", {
+  title: "Check for similar stories", description: "Look for existing stories with a similar headline. Call this BEFORE create_draft_article.",
+  inputSchema: { title: z.string().trim().min(1).max(200) }, annotations: { readOnlyHint: true },
+}, async ({ title }) => {
+  const words = keywords(title);
+  const found = new Map();
+  const { data: same } = await db.from("news_articles").select(SAFE_COLUMNS).eq("slug", slugify(title, 120)).limit(1);
+  for (const r of same ?? []) found.set(r.id, r);
+  for (const w of words) {
+    const { data } = await db.from("news_articles").select(SAFE_COLUMNS).ilike("title", `%${w}%`).order("updated_at", { ascending: false }).limit(5);
+    for (const r of data ?? []) found.set(r.id, r);
+  }
+  const rows = [...found.values()].map((r) => ({ ...flat(r), shared_words: words.filter((w) => r.title.toLowerCase().includes(w)).length })).sort((a, b) => b.shared_words - a.shared_words).slice(0, 8);
+  return text(rows.length ? { similar_stories: rows } : "No similar stories found.");
+});
+
+server.registerTool("list_media", {
+  title: "List uploaded images", description: "List images uploaded to the site (id, file name, alt text) so one can be set as a story's featured image. Upload new pictures in Admin -> Media.",
+  inputSchema: { search: z.string().trim().max(60).optional(), limit: z.number().int().min(1).max(40).default(15) }, annotations: { readOnlyHint: true },
+}, async ({ search, limit }) => {
+  let q = db.from("media").select("id,filename,alt_text,folder,width,height,created_at").like("mime_type", "image/%").order("created_at", { ascending: false }).limit(limit);
+  if (search) q = q.ilike("filename", `%${search.replace(/[%_\\]/g, " ")}%`);
+  const { data, error } = await q;
+  return error ? fail(error.message) : text(data);
+});
+
+server.registerTool("create_draft_article", {
+  title: "Save a story as a draft",
+  description: "Save a new story as a DRAFT for an editor to review and publish in the admin. It is never published automatically.",
+  inputSchema: fields, annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+}, async (a) => {
+  const body = sanitizeArticleHtml(a.body_html);
+  const bodyText = htmlToText(body);
+  if (!bodyText) return fail("The story body is empty after cleaning. Write the story text.");
+  const cat = await categoryId(a.category_slug);
+  if (cat.error) return fail(cat.error);
+  if (!(await mediaOk(a.featured_image_id))) return fail("featured_image_id is not an image in the media library. Call list_media.");
+
+  const base = slugify(a.title, 120) || "story";
+  if (!SLUG_PATTERN.test(base)) return fail("Could not make a web address from that headline.");
+  const { data: taken } = await db.from("news_articles").select("slug").like("slug", `${base}%`).limit(200);
+  const slug = uniqueSlug(base, (taken ?? []).map((r) => r.slug));
+
+  const { data, error } = await db.from("news_articles").insert({
+    slug, title: a.title, excerpt: a.excerpt || makeExcerpt(bodyText), body_html: body, category_id: cat.id,
+    author_name: a.author_name ?? null, featured_image_id: a.featured_image_id ?? null, image_alt: a.image_alt ?? "",
+    status: "draft", published_at: null, is_featured: false, is_trending: false,
+    seo_title: a.seo_title ?? null, seo_description: a.seo_description ?? null,
+  }).select("id,slug,title").single();
+  if (error) return fail(`Could not save: ${error.message}`);
+  await audit("article.draft_created", data.id, `Draft created via MCP: ${data.title}`);
+  return text({ saved: "draft", id: data.id, slug: data.slug, where_to_review: "Admin -> News (status: Draft). An editor must review it and press Publish.", note: a.category_slug ? undefined : "No category set: the editor must choose one before publishing.", needs_image: a.featured_image_id ? undefined : "No featured image yet." });
+});
+
+server.registerTool("update_draft_article", {
+  title: "Edit a draft", description: "Change fields of an existing DRAFT. Published stories cannot be edited here.",
+  inputSchema: { id: z.uuid(), ...Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v.optional()])) },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+}, async ({ id, ...a }) => {
+  const { data: cur, error: e0 } = await db.from("news_articles").select("id,status,title").eq("id", id).maybeSingle();
+  if (e0) return fail(e0.message);
+  if (!cur) return fail("Story not found.");
+  if (cur.status !== "draft") return fail("This story is published. Only drafts can be edited here; ask an editor to change it in the admin.");
+
+  const patch = {};
+  if (a.title !== undefined) patch.title = a.title;
+  if (a.body_html !== undefined) {
+    const body = sanitizeArticleHtml(a.body_html);
+    if (!htmlToText(body)) return fail("The story body is empty after cleaning.");
+    patch.body_html = body;
+    if (a.excerpt === undefined) patch.excerpt = makeExcerpt(htmlToText(body));
+  }
+  if (a.excerpt !== undefined) patch.excerpt = a.excerpt;
+  if (a.author_name !== undefined) patch.author_name = a.author_name;
+  if (a.image_alt !== undefined) patch.image_alt = a.image_alt;
+  if (a.seo_title !== undefined) patch.seo_title = a.seo_title;
+  if (a.seo_description !== undefined) patch.seo_description = a.seo_description;
+  if (a.category_slug !== undefined) { const c = await categoryId(a.category_slug); if (c.error) return fail(c.error); patch.category_id = c.id; }
+  if (a.featured_image_id !== undefined) { if (!(await mediaOk(a.featured_image_id))) return fail("featured_image_id is not an image in the media library."); patch.featured_image_id = a.featured_image_id; }
+  if (!Object.keys(patch).length) return fail("Nothing to change.");
+
+  const { error } = await db.from("news_articles").update(patch).eq("id", id).eq("status", "draft");
+  if (error) return fail(`Could not save: ${error.message}`);
+  await audit("article.draft_updated", id, `Draft edited via MCP: ${patch.title ?? cur.title}`);
+  return text({ saved: "draft", id, changed: Object.keys(patch) });
+});
+
+await server.connect(new StdioServerTransport());
+console.error("Angel FM newsroom MCP server ready (drafts only).");
