@@ -188,6 +188,11 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
 }
 .wave-2 { animation-delay: 2s; }
 .wave-3 { animation-delay: 4s; }
+/* Vinyl: the record turns only while audio runs; the tonearm swings on and off the groove. */
+@keyframes vinyl-turn { to { transform: rotate(360deg); } }
+.vinyl-spin { transform-box: view-box; transform-origin: 185px 215px; animation: vinyl-turn 1.8s linear infinite; animation-play-state: paused; }
+.vinyl-spin[data-on="true"] { animation-play-state: running; }
+.tonearm { transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1); }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 .float { animation: float 7s ease-in-out infinite; }
 /* Headline ticker */
@@ -195,7 +200,7 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
 .ticker-track { display: flex; width: max-content; animation: ticker 60s linear infinite; }
 .ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .rays, .wave, .float, .ticker-track { animation: none !important; }
+  .rays, .wave, .float, .ticker-track, .vinyl-spin { animation: none !important; }
   .wave { display: none; }
   .ticker { overflow-x: auto; }
 }
