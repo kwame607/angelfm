@@ -24,7 +24,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
         Preview only — {a.status === "published" ? "this article is published." : "this draft is NOT visible to visitors."}
       </p>
       {cat && <p className="kicker">{cat.name}</p>}
-      <h1 className="mt-1 text-3xl font-extrabold sm:text-5xl">{a.title}</h1>
+      <h1 className="mt-1 text-3xl font-semibold sm:text-5xl">{a.title}</h1>
       {a.excerpt && <p className="mt-4 text-lg text-muted">{a.excerpt}</p>}
       <p className="mt-4 border-y border-rule py-3 text-sm text-muted">
         {a.author_name && <>By <strong className="text-body">{a.author_name}</strong> · </>}

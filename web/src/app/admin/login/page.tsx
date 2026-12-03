@@ -17,7 +17,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <Image src="/brand/angel-fm-logo.jpg" alt="Angel 96.1 FM" width={600} height={404} priority className="mx-auto h-28 w-auto" />
         <div className="mt-6 border border-rule bg-surface p-6 shadow-sm">
-          <h1 className="font-display text-2xl font-bold">Administrator sign in</h1>
+          <h1 className="font-display text-2xl font-semibold">Administrator sign in</h1>
           <p className="mt-1 mb-5 text-sm text-muted">Authorised station staff only.</p>
           {configured ? (
             <LoginForm />

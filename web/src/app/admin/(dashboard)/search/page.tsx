@@ -24,7 +24,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const group = (title: string, items: { id: string; label: string; href: string; note?: string }[] | undefined) =>
     items && items.length > 0 ? (
       <section className="mb-6 rounded-3xl border border-rule bg-surface p-5">
-        <h2 className="mb-2 text-lg font-extrabold">{title}</h2>
+        <h2 className="mb-2 text-lg font-semibold">{title}</h2>
         <ul className="divide-y divide-rule">
           {items.map((i) => (
             <li key={i.id}><Link href={i.href} className="flex items-center justify-between gap-3 py-2.5 hover:text-angel-red"><span className="font-semibold">{i.label}</span>{i.note && <span className="text-xs text-muted">{i.note}</span>}</Link></li>

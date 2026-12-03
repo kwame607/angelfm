@@ -86,12 +86,12 @@ export function AdminShell({ user, alerts, logoutAction, today, children }: {
         <ul className="space-y-1">
           {NAV.map((item) => {
             const active = isActive(item.href);
-            const base = "flex w-full items-center gap-3 rounded-xl px-4 py-3 text-[0.95rem] font-semibold transition-colors";
+            const base = "flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-colors";
             const tone = active ? "bg-angel-gold text-ink shadow-md shadow-black/20" : "text-on-ink-muted hover:bg-white/10 hover:text-on-ink";
             if (item.children) {
               return (
                 <li key={item.href}>
-                  <div className={`flex w-full items-center rounded-xl text-[0.95rem] font-semibold transition-colors ${tone}`}>
+                  <div className={`flex w-full items-center rounded-xl text-sm font-semibold transition-colors ${tone}`}>
                     <Link href={item.href} aria-current={pathname === item.href ? "page" : undefined} className="flex flex-1 items-center gap-3 py-3 pl-4 pr-1">{item.icon}{item.label}</Link>
                     <button type="button" aria-label={newsOpen ? "Collapse news menu" : "Expand news menu"} aria-expanded={newsOpen} onClick={() => setNewsOpen((v) => !v)} className="rounded-xl px-3 py-3">
                       <IconChevron className={`h-4 w-4 transition-transform ${newsOpen ? "" : "-rotate-90"}`} />
@@ -102,7 +102,7 @@ export function AdminShell({ user, alerts, logoutAction, today, children }: {
                       {item.children.map((c) => (
                         <li key={c.href}>
                           <Link href={c.href} aria-current={pathname === c.href ? "page" : undefined}
-                            className={`block rounded-lg px-3 py-2 text-sm ${pathname === c.href ? "font-bold text-angel-gold" : "text-on-ink-muted hover:text-on-ink"}`}>{c.label}</Link>
+                            className={`block rounded-lg px-3 py-2 text-sm ${pathname === c.href ? "font-medium text-angel-gold" : "text-on-ink-muted hover:text-on-ink"}`}>{c.label}</Link>
                         </li>
                       ))}
                     </ul>
@@ -130,7 +130,7 @@ export function AdminShell({ user, alerts, logoutAction, today, children }: {
           </button>
         </form>
       </div>
-      <div aria-hidden className="mx-5 mb-4 flex h-12 items-end gap-[3px] text-angel-gold/70">
+      <div aria-hidden className="mx-5 mb-4 flex h-12 items-end gap-1 text-angel-gold/70">
         {Array.from({ length: 26 }, (_, i) => <span key={i} className="flex-1 rounded-sm bg-current" style={{ height: `${25 + Math.abs(Math.sin(i * 0.7) * 70)}%` }} />)}
       </div>
     </>
@@ -166,9 +166,9 @@ export function AdminShell({ user, alerts, logoutAction, today, children }: {
             <Popover label={alerts.length ? `Notifications: ${alerts.length} need attention` : "Notifications: nothing needs attention"} button={
               <span className="relative flex h-11 w-11 items-center justify-center rounded-full hover:bg-chip">
                 <IconBell className="h-6 w-6" />
-                {alerts.length > 0 && <span className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-angel-red px-1 text-[11px] font-bold text-white">{alerts.length}</span>}
+                {alerts.length > 0 && <span className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-angel-red px-1 text-xs font-medium text-white">{alerts.length}</span>}
               </span>}>
-              <p className="px-3 py-2 font-display text-base font-bold">Needs attention</p>
+              <p className="px-3 py-2 font-display text-base font-semibold">Needs attention</p>
               {alerts.length === 0 ? (
                 <p className="flex items-center gap-2 px-3 pb-3 text-sm text-muted"><IconCheck className="h-4 w-4 text-live" /> Nothing needs attention right now.</p>
               ) : (
@@ -180,14 +180,14 @@ export function AdminShell({ user, alerts, logoutAction, today, children }: {
             <span aria-hidden className="hidden h-8 w-px bg-rule sm:block" />
             <Popover label="Account menu" button={
               <span className="flex items-center gap-3 py-1 pr-1 sm:pr-2">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-navy font-display text-lg font-bold text-on-ink">{initial}</span>
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-navy font-display text-lg font-semibold text-on-ink">{initial}</span>
                 <span className="hidden text-left leading-tight md:block">
-                  <span className="block max-w-40 truncate text-sm font-bold">{user.name}</span>
+                  <span className="block max-w-40 truncate text-sm font-medium">{user.name}</span>
                   <span className="block text-xs text-muted">Administrator</span>
                 </span>
                 <IconChevron className="hidden h-4 w-4 text-muted md:block" />
               </span>}>
-              <p className="truncate px-3 pt-2 text-sm font-bold">{user.name}</p>
+              <p className="truncate px-3 pt-2 text-sm font-medium">{user.name}</p>
               <p className="truncate px-3 pb-2 text-xs text-muted">{user.email}</p>
               <Link href="/admin/profile" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm hover:bg-chip"><IconUser className="h-4 w-4" /> Admin profile</Link>
               <form action={logoutAction}><button type="submit" className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm hover:bg-chip"><IconLogout className="h-4 w-4" /> Logout</button></form>
