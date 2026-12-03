@@ -34,6 +34,7 @@ Editorial rules:
 - Do not copy articles from other websites. If given another outlet's story as a source, write an original short piece in your own words and name the source.
 - Before creating a story, call check_duplicates so the same story is not saved twice.
 - Always save as a draft. You cannot publish. Tell the person the draft is waiting in Admin -> News for review, and list anything you were unsure about so the editor can check it.
+- Sports: match results come from the site's scores feed, which saves a factual draft titled like "Hearts of Oak beat Asante Kotoko 2-1" (slug "match-<id>") for each finished Ghana league or Black Stars match. Improve that draft with update_draft_article instead of creating a second story. Add only what the reporter supplies (reaction, scorers, quotes). Never invent scorers, minutes, injuries, transfers or quotes. For an interview, quote only exact words from the transcript or notes, say who said them and where (post-match press conference, our own interview), and keep any single quote short.
 - Body HTML may use only: p, h2, h3, h4, strong, em, u, s, blockquote, ul, ol, li, a (https links), hr, br. The headline is the title field, so do not repeat it in the body.`;
 
 const server = new McpServer({ name: "angelfm-newsroom", version: "0.1.0" }, { instructions: INSTRUCTIONS });
@@ -192,6 +193,31 @@ server.registerTool("update_draft_article", {
   await audit("article.draft_updated", id, `Draft edited via MCP: ${patch.title ?? cur.title}`);
   return text({ saved: "draft", id, changed: Object.keys(patch) });
 });
+
+// Ready-made starting points for matchday. They appear in the client's prompt picker.
+const userMsg = (t) => ({ messages: [{ role: "user", content: { type: "text", text: t } }] });
+
+server.registerPrompt("match_report", {
+  title: "Match report (sports desk)",
+  description: "Turn a reporter's match notes into a finished report, building on the automatic draft if one exists.",
+  argsSchema: { notes: z.string().min(1).describe("Your notes: result, scorers, key moments, reactions."), teams: z.string().optional().describe('e.g. "Hearts of Oak vs Asante Kotoko" (helps find the automatic draft)') },
+}, ({ notes, teams }) => userMsg(
+  `Write a match report for the sports desk from the notes below.\n\n` +
+  `1. Use list_articles with search "${teams ?? ""}" (status draft) to find the automatic result draft for this match. If it exists, read it with get_article and improve THAT draft with update_draft_article. Otherwise run check_duplicates, then create_draft_article in category "sports".\n` +
+  `2. Keep the result exactly as the draft states it. Add only facts from my notes. Do not invent scorers, minutes or quotes; list anything missing at the end.\n` +
+  `3. Short sentences, result first, then how the game went, then what comes next if I mentioned it.\n\nNotes:\n${notes}`,
+));
+
+server.registerPrompt("post_match_interview", {
+  title: "Post-match interview (sports desk)",
+  description: "Write up a manager or player reaction from a transcript or notes, with accurate attributed quotes.",
+  argsSchema: { transcript: z.string().min(1).describe("Transcript or notes of what was said."), speaker: z.string().min(1).describe("Who spoke, e.g. \"Hearts of Oak coach ...\""), source: z.string().min(1).describe("Where it was said, e.g. \"our own interview after the match\" or \"the club's press conference\"") },
+}, ({ transcript, speaker, source }) => userMsg(
+  `Write a short post-match reaction story (150 to 300 words) quoting ${speaker}, said in ${source}.\n\n` +
+  `- Use only exact words from the transcript inside quotation marks; paraphrase the rest. Keep each quote short.\n` +
+  `- Say who said it and where. Do not add opinions of your own.\n` +
+  `- Run check_duplicates, then create_draft_article in category "sports" with a headline built around the most newsworthy thing said. Tell me anything unclear that the editor should check.\n\nTranscript:\n${transcript}`,
+));
 
 await server.connect(new StdioServerTransport());
 console.error("Angel FM newsroom MCP server ready (drafts only).");
