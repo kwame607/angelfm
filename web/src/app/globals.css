@@ -170,20 +170,21 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
 .article-body img { max-width: 100%; height: auto; }
 .article-body hr { border: 0; border-top: 1px solid var(--color-rule); margin: 2rem 0; }
 
-/* Sunburst from the station logo: faint gold rays that turn slowly behind the frequency. */
+/* Sunburst from the station logo: faint gold rays that turn slowly, centred on the record. */
 @property --rays-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes rays-turn { to { --rays-angle: 360deg; } }
 .rays {
-  background: repeating-conic-gradient(from var(--rays-angle) at 78% 55%, rgb(244 180 0 / 0.12) 0deg 6deg, transparent 6deg 18deg);
-  -webkit-mask-image: radial-gradient(circle at 78% 55%, #000 0%, transparent 72%);
-  mask-image: radial-gradient(circle at 78% 55%, #000 0%, transparent 72%);
+  position: absolute; width: 200vmax; aspect-ratio: 1; translate: -50% -50%; pointer-events: none;
+  background: repeating-conic-gradient(from var(--rays-angle), rgb(244 180 0 / 0.11) 0deg 6deg, transparent 6deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, transparent 38%);
+  mask-image: radial-gradient(circle, #000 0, transparent 38%);
   animation: rays-turn 90s linear infinite;
 }
-/* Radio waves: rings that spread out from the frequency like a transmitter. */
-@keyframes wave { 0% { transform: translate(-50%, -50%) scale(0.15); opacity: 0.55; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+/* Radio waves: rings spreading out from the record like a transmitter. */
+@keyframes wave { 0% { transform: scale(0.45); opacity: 0.5; } 100% { transform: scale(1.7); opacity: 0; } }
 .wave {
-  position: absolute; left: 78%; top: 55%; width: 46rem; max-width: 140%; aspect-ratio: 1; border-radius: 9999px;
-  border: 2px solid rgb(244 180 0 / 0.55); opacity: 0; pointer-events: none;
+  position: absolute; width: 90%; aspect-ratio: 1; translate: -50% -50%; border-radius: 9999px;
+  border: 2px solid rgb(244 180 0 / 0.5); opacity: 0; pointer-events: none;
   animation: wave 6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
 }
 .wave-2 { animation-delay: 2s; }
@@ -193,18 +194,14 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
 .vinyl-spin { transform-box: view-box; transform-origin: 185px 215px; animation: vinyl-turn 1.8s linear infinite; animation-play-state: paused; }
 .vinyl-spin[data-on="true"] { animation-play-state: running; }
 .tonearm { transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1); }
-@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-.float { animation: float 7s ease-in-out infinite; }
-/* Headline ticker */
-@keyframes ticker { to { transform: translateX(-50%); } }
-.ticker-track { display: flex; width: max-content; animation: ticker 60s linear infinite; }
-.ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .rays, .wave, .float, .ticker-track, .vinyl-spin { animation: none !important; }
+  .rays, .wave, .vinyl-spin { animation: none !important; }
   .wave { display: none; }
-  .ticker { overflow-x: auto; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .rise { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .rise-2 { animation-delay: 0.12s; }
 .rise-3 { animation-delay: 0.24s; }
+
+.vinyl-btn:hover .vinyl-core circle { fill: #17181d; }
+.vinyl-btn:active { transform: scale(0.99); }

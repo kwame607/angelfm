@@ -1,93 +1,74 @@
 "use client";
 
 import Link from "next/link";
-import { PlayIcon, useRadio } from "./RadioPlayer";
+import { useRadio } from "./RadioPlayer";
 import { SoundBars } from "./SoundBars";
-import { VinylPlayer } from "./VinylPlayer";
+import { VINYL_CENTER, VinylPlayer } from "./VinylPlayer";
 
 /**
- * Homepage hero. The play button controls the real, site-wide player. The
- * status line and moving bars reflect actual audio state — never a claim of
- * being live unless audio is playing.
+ * Homepage hero: a big record on a turntable. The record is the play button for the real,
+ * site-wide player. Spinning, the lowered arm and the status text reflect actual audio
+ * state; nothing claims the station is live unless audio is playing.
  */
-export function Hero({ headlines = [] }: { headlines?: { slug: string; title: string }[] }) {
+export function Hero() {
   const { config, configured, state, label, toggle } = useRadio();
   const active = state.status !== "idle" && state.status !== "offline" && state.status !== "blocked";
+  const spinning = state.status === "playing" || state.status === "buffering";
   const [freq] = config.frequency.split(" ");
 
   return (
-    <section className="px-3 pt-4 sm:px-6">
-      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-ink text-on-ink sm:rounded-[2.5rem]">
-        <div aria-hidden className="rays pointer-events-none absolute inset-0" />
-        <div aria-hidden className="wave" /><div aria-hidden className="wave wave-2" /><div aria-hidden className="wave wave-3" />
-        <div className="relative grid gap-8 px-6 pb-8 pt-10 sm:px-12 sm:pt-14 md:grid-cols-[1.15fr_1fr] md:items-center md:gap-4 md:pb-10">
-          <div className="rise">
-            <h1 className="text-5xl font-bold leading-[1.02] sm:text-7xl lg:text-8xl">
-              <span className="sr-only">{config.stationName}: </span>
-              {config.tagline.replace(/^…?/, "…")}
-            </h1>
-            <p className="mt-5 max-w-md text-lg text-on-ink-muted">
-              News, music and entertainment for listeners across Ghana.
-            </p>
+    <section className="relative mt-4 overflow-hidden bg-ink text-on-ink">
+      <div className="mx-auto flex max-w-7xl flex-col md:min-h-[50rem] md:flex-row md:items-center">
+        {/* Text */}
+        <div className="rise relative z-10 px-6 pb-12 pt-6 sm:px-10 md:w-[46%] md:py-20 lg:pl-12">
+          <p className="mb-4 text-sm font-medium text-angel-gold">{freq} FM · Ghana</p>
+          <h1 className="text-5xl font-bold leading-[1.02] sm:text-7xl">
+            <span className="sr-only">{config.stationName}: </span>
+            {config.tagline.replace(/^…?/, "…")}
+          </h1>
+          <p className="mt-5 max-w-md text-lg text-on-ink-muted">News, music and entertainment for listeners across Ghana.</p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              {configured ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={toggle}
-                    aria-label={active ? "Pause the radio" : "Play the radio"}
-                    className="flex h-16 w-16 items-center justify-center rounded-full bg-angel-gold text-ink transition-transform hover:scale-105"
-                  >
-                    <span className="scale-150"><PlayIcon playing={active} /></span>
-                  </button>
-                  <div>
-                    <p className="font-display text-xl font-bold">{state.status === "idle" ? "Listen online" : label}</p>
-                    <Link href="/listen" className="text-sm text-on-ink-muted underline underline-offset-4 hover:text-on-ink">Open the player</Link>
-                  </div>
-                </>
-              ) : (
-                <div role="status" className="rounded-2xl border border-white/15 bg-white/5 px-5 py-4">
-                  <p className="font-semibold">Online listening is coming soon.</p>
-                  <p className="mt-0.5 text-sm text-on-ink-muted">Tune in on the radio at {config.frequency}.</p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="rise rise-2 relative flex justify-center md:justify-end" aria-hidden>
-            <VinylPlayer spinning={state.status === "playing" || state.status === "buffering"} armDown={active} frequency={freq} />
-          </div>
-        </div>
-
-        {/* Moving bars only while audio plays; otherwise a quiet baseline (same height, so nothing jumps). */}
-        <div className="relative mx-6 flex h-14 items-end sm:mx-12 sm:h-20">
-          {active ? <SoundBars className="h-full w-full text-angel-gold/80" /> : <div aria-hidden className="h-px w-full bg-white/15" />}
-        </div>
-        <nav aria-label="Quick links" className="relative flex flex-wrap gap-2 px-6 pb-6 pt-4 sm:px-12">
-          {[["Latest news", "/news"], ["Sports", "/sports"], ["World", "/world"], ["Programmes", "/programmes"]].map(([label, href]) => (
-            <Link key={href} href={href} className="inline-flex min-h-10 items-center rounded-full border border-white/15 px-4 text-sm font-semibold text-on-ink transition-colors hover:border-angel-gold hover:text-angel-gold">{label}</Link>
-          ))}
-        </nav>
-        {headlines.length >= 3 && (
-          <div className="ticker relative flex items-center overflow-hidden border-t border-white/10 bg-black/20">
-            <span className="relative z-10 shrink-0 bg-angel-gold px-4 py-3 font-label text-xs font-bold uppercase tracking-widest text-ink sm:px-6">Latest</span>
-            <div className="min-w-0 flex-1 overflow-hidden">
-              <div className="ticker-track">
-                {[0, 1].map((copy) => (
-                  <ul key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1 || undefined}>
-                    {headlines.map((h) => (
-                      <li key={h.slug} className="flex items-center">
-                        <Link href={`/news/${h.slug}`} tabIndex={copy === 1 ? -1 : undefined} className="whitespace-nowrap px-6 py-3 text-sm font-semibold text-on-ink hover:text-angel-gold">{h.title}</Link>
-                        <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-angel-gold/70" />
-                      </li>
-                    ))}
-                  </ul>
-                ))}
+          {configured ? (
+            <div className="mt-8">
+              <p className="font-display text-xl font-bold">{state.status === "idle" ? "Listen online" : label}</p>
+              <p className="mt-1 text-sm text-on-ink-muted">
+                {active ? "Tap the record to stop." : "Tap the record to play."}{" "}
+                <Link href="/listen" className="underline underline-offset-4 hover:text-on-ink">Open the player</Link>
+              </p>
+              <div className="mt-5 flex h-10 max-w-xs items-end">
+                {active ? <SoundBars className="h-full w-full text-angel-gold/80" /> : <div aria-hidden className="h-px w-full bg-white/15" />}
               </div>
             </div>
+          ) : (
+            <div role="status" className="mt-8 max-w-sm rounded-2xl border border-white/15 bg-white/5 px-5 py-4">
+              <p className="font-semibold">Online listening is coming soon.</p>
+              <p className="mt-0.5 text-sm text-on-ink-muted">Tune in on the radio at {config.frequency}.</p>
+            </div>
+          )}
+
+          <nav aria-label="Quick links" className="mt-8 flex flex-wrap gap-2">
+            {[["Latest news", "/news"], ["Sports", "/sports"], ["World", "/world"], ["Programmes", "/programmes"]].map(([text, href]) => (
+              <Link key={href} href={href} className="inline-flex min-h-10 items-center rounded-full border border-white/15 px-4 text-sm font-semibold transition-colors hover:border-angel-gold hover:text-angel-gold">{text}</Link>
+            ))}
+          </nav>
+        </div>
+
+        {/* The record. Rays and radio waves are anchored to its centre so they always line up. */}
+        <div className="rise rise-2 relative order-first ml-[2vw] mt-4 w-[92vw] shrink-0 md:order-none md:absolute md:right-[-2rem] md:top-1/2 md:ml-0 md:mt-0 md:w-[44rem] md:-translate-y-1/2 lg:right-0 lg:w-[50rem]">
+          <div aria-hidden className="rays" style={{ left: VINYL_CENTER.x, top: VINYL_CENTER.y }} />
+          <div aria-hidden className="wave" style={{ left: VINYL_CENTER.x, top: VINYL_CENTER.y }} />
+          <div aria-hidden className="wave wave-2" style={{ left: VINYL_CENTER.x, top: VINYL_CENTER.y }} />
+          <div aria-hidden className="wave wave-3" style={{ left: VINYL_CENTER.x, top: VINYL_CENTER.y }} />
+          <div className="relative">
+            <VinylPlayer
+              spinning={spinning}
+              armDown={active}
+              playing={active}
+              onToggle={configured ? toggle : undefined}
+              label={active ? "Pause the radio" : "Play the radio"}
+            />
           </div>
-        )}
+        </div>
       </div>
     </section>
   );

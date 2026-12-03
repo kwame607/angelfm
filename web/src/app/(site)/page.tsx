@@ -49,7 +49,7 @@ export default async function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(orgData) }} />
-      <Hero headlines={latest.slice(0, 8).map((a) => ({ slug: a.slug, title: a.title }))} />
+      <Hero />
 
       {/* Lead story */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
