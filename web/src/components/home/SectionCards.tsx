@@ -5,7 +5,7 @@ import Link from "next/link";
 // `img` path below (e.g. "/home/football.jpg"). Photos are cropped to a square automatically.
 const CARDS = [
   { href: "/news", title: "Latest news", sub: "Stay informed, always", img: "/home/newspaper.svg", alt: "A folded newspaper" },
-  { href: "/sports", title: "Sports", sub: "Live scores and more", img: "/home/football.svg", alt: "A football" },
+  { href: "/sports", title: "Sports", sub: "Live scores and more", img: "/home/football.jpg", alt: "A football" },
   { href: "/world", title: "World news", sub: "Global stories", img: "/home/globe.svg", alt: "A globe centred on Africa" },
   { href: "/programmes", title: "Programmes", sub: "Your favourite shows", img: "/home/microphone.svg", alt: "A studio microphone" },
 ] as const;
