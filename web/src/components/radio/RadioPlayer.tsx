@@ -230,8 +230,9 @@ export function PlayIcon({ playing }: { playing: boolean }) {
 function MiniPlayer({ engaged, onClose }: { engaged: boolean; onClose: () => void }) {
   const { config, state, label, nowPlaying, toggle, retry } = useRadio();
   const pathname = usePathname();
-  const onListenPage = pathname === "/listen";
-  if (!engaged || onListenPage) return null;
+  // The listen page and the home hero already carry their own controls.
+  const hasOwnControls = pathname === "/listen" || pathname === "/";
+  if (!engaged || hasOwnControls) return null;
   const active = state.status !== "idle";
   const failed = state.status === "offline";
   return (
