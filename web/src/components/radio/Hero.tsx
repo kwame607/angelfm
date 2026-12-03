@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { PlayIcon, useRadio } from "./RadioPlayer";
 import { SoundBars } from "./SoundBars";
+import { VinylPlayer } from "./VinylPlayer";
 
 /**
  * Homepage hero. The play button controls the real, site-wide player. The
@@ -54,11 +55,8 @@ export function Hero({ headlines = [] }: { headlines?: { slug: string; title: st
             </div>
           </div>
 
-          <div className="rise rise-2 relative md:text-right" aria-hidden>
-            <p className="float select-none font-display text-[7.5rem] font-extrabold leading-none tracking-tighter text-angel-gold sm:text-[10rem] lg:text-[13rem]">
-              {freq}
-            </p>
-            <p className="-mt-2 font-display text-3xl font-bold tracking-widest text-on-ink-muted sm:-mt-4 sm:text-4xl">FM</p>
+          <div className="rise rise-2 relative flex justify-center md:justify-end" aria-hidden>
+            <VinylPlayer spinning={state.status === "playing" || state.status === "buffering"} armDown={active} frequency={freq} />
           </div>
         </div>
 
