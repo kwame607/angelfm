@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRadio } from "./RadioPlayer";
 import { VINYL_CENTER, VinylPlayer } from "./VinylPlayer";
+import { SoundBars } from "./SoundBars";
 import { SectionCards } from "@/components/home/SectionCards";
 
 /**
@@ -40,7 +41,7 @@ export function Hero() {
       <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 sm:px-6 lg:px-8">
         <div className="relative grid flex-1 items-center gap-1 py-2 md:grid-cols-[1.05fr_1fr] md:gap-6 md:py-6">
           {/* The record. Rays and radio waves are anchored to its centre so they always line up. */}
-          <div className="rise rise-2 relative order-1 aspect-[420/400] h-[clamp(9.5rem,27svh,16rem)] [@media(max-height:700px)]:h-[clamp(7.5rem,23svh,16rem)] justify-self-center md:order-2 md:h-[clamp(12rem,min(calc(100svh-17rem-var(--hero-top,0px)),38rem),38rem)] md:justify-self-end">
+          <div className="rise rise-2 relative order-1 aspect-[420/400] h-[clamp(9rem,24svh,16rem)] [@media(max-height:700px)]:h-[clamp(7rem,20svh,16rem)] justify-self-center md:order-2 md:h-[clamp(12rem,min(calc(100svh-20rem-var(--hero-top,0px)),38rem),38rem)] md:justify-self-end">
             <div aria-hidden className="rays" style={{ left: VINYL_CENTER.x, top: VINYL_CENTER.y }} />
             <div aria-hidden className="wave" style={{ left: VINYL_CENTER.x, top: VINYL_CENTER.y }} />
             <div aria-hidden className="wave wave-2" style={{ left: VINYL_CENTER.x, top: VINYL_CENTER.y }} />
@@ -71,7 +72,7 @@ export function Hero() {
               <span className="sr-only">{config.stationName}: </span>
               {words.join(" ")} <span className="text-angel-gold">{last}</span>
             </h1>
-            <p className="mx-auto mt-2 max-w-md text-[0.9375rem] text-on-ink-muted sm:mt-3 sm:text-lg md:mx-0 md:mt-5">
+            <p className="mx-auto mt-2 max-w-md max-md:[@media(max-height:700px)]:hidden text-[0.9375rem] text-on-ink-muted sm:mt-3 sm:text-lg md:mx-0 md:mt-5">
               News, music and entertainment for listeners across Ghana.
             </p>
 
@@ -98,7 +99,10 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="pb-4 pt-2 md:pb-8">
+        {/* Sound bars: flat until audio is genuinely playing, then they dance. */}
+        <SoundBars className="h-6 w-full text-angel-gold/70 md:h-10 [@media(max-height:700px)]:h-5" />
+
+        <div className="pb-4 pt-3 md:pb-8">
           <SectionCards />
         </div>
       </div>
