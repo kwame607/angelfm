@@ -1,4 +1,4 @@
-# Refreshes world-news headlines every 30 minutes by calling the site's feed route.
+# Every 30 minutes: refreshes world-news headlines and saves draft reports for finished Ghana matches.
 # Vercel's free (Hobby) plan only allows one cron run per day (see web/vercel.json),
 # so this free GitHub job does the frequent refresh instead.
 #
@@ -6,7 +6,7 @@
 #   Secret   CRON_SECRET  the same value as CRON_SECRET in Vercel
 #   Variable SITE_URL     your site address, e.g. https://angelfm.vercel.app (no trailing slash)
 # Until both exist this job does nothing. GitHub only runs schedules from the default branch.
-name: Refresh world news
+name: Refresh world news and match reports
 on:
   schedule:
     - cron: "*/30 * * * *"
@@ -25,3 +25,12 @@ jobs:
           if [ -z "$SITE_URL" ] || [ -z "$CRON_SECRET" ]; then echo "SITE_URL / CRON_SECRET not set; skipping."; exit 0; fi
           curl --fail-with-body --silent --show-error --max-time 120 \
             -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/feeds"
+      - name: Call match-reports route
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$SITE_URL" ] || [ -z "$CRON_SECRET" ]; then echo "SITE_URL / CRON_SECRET not set; skipping."; exit 0; fi
+          # 503 just means live scores are not switched on yet; do not fail the job for that.
+          curl --silent --show-error --max-time 120 -w '\n%{http_code}\n' \
+            -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/cron/match-reports"
