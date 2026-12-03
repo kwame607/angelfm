@@ -170,11 +170,34 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
 .article-body img { max-width: 100%; height: auto; }
 .article-body hr { border: 0; border-top: 1px solid var(--color-rule); margin: 2rem 0; }
 
-/* Sunburst from the station logo: faint gold rays fanning out from behind the frequency. */
+/* Sunburst from the station logo: faint gold rays that turn slowly behind the frequency. */
+@property --rays-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes rays-turn { to { --rays-angle: 360deg; } }
 .rays {
-  background: repeating-conic-gradient(from 0deg at 78% 55%, rgb(244 180 0 / 0.10) 0deg 6deg, transparent 6deg 18deg);
-  -webkit-mask-image: radial-gradient(circle at 78% 55%, #000 0%, transparent 70%);
-  mask-image: radial-gradient(circle at 78% 55%, #000 0%, transparent 70%);
+  background: repeating-conic-gradient(from var(--rays-angle) at 78% 55%, rgb(244 180 0 / 0.12) 0deg 6deg, transparent 6deg 18deg);
+  -webkit-mask-image: radial-gradient(circle at 78% 55%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(circle at 78% 55%, #000 0%, transparent 72%);
+  animation: rays-turn 90s linear infinite;
+}
+/* Radio waves: rings that spread out from the frequency like a transmitter. */
+@keyframes wave { 0% { transform: translate(-50%, -50%) scale(0.15); opacity: 0.55; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+.wave {
+  position: absolute; left: 78%; top: 55%; width: 46rem; max-width: 140%; aspect-ratio: 1; border-radius: 9999px;
+  border: 2px solid rgb(244 180 0 / 0.55); opacity: 0; pointer-events: none;
+  animation: wave 6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.wave-2 { animation-delay: 2s; }
+.wave-3 { animation-delay: 4s; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.float { animation: float 7s ease-in-out infinite; }
+/* Headline ticker */
+@keyframes ticker { to { transform: translateX(-50%); } }
+.ticker-track { display: flex; width: max-content; animation: ticker 60s linear infinite; }
+.ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .rays, .wave, .float, .ticker-track { animation: none !important; }
+  .wave { display: none; }
+  .ticker { overflow-x: auto; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .rise { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
