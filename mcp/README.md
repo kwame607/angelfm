@@ -42,6 +42,18 @@ Claude is also told the newsroom rules: write only from the material it is given
 
 Local MCP servers may depend on your Claude plan and app version; check Claude's current documentation if the Developer settings are missing.
 
+## Picture upload (optional)
+
+Lets Claude add a picture from the editor's computer to the media library ("upload `~/Downloads/knust.png` and use it for the story"). It can only **add** pictures, never delete or replace them, and the website checks and shrinks each one exactly as Admin → Media does.
+
+One-time setup:
+
+1. Make a random token of 24 or more characters (for example run `openssl rand -hex 24`).
+2. On Vercel, add it as `NEWSROOM_UPLOAD_TOKEN` and redeploy.
+3. In the connection settings on the editor's computer, add two more values next to the Supabase ones: `SITE_URL` (your website address, like `https://angel-fm.vercel.app`) and `NEWSROOM_UPLOAD_TOKEN` (the same token). Restart Claude.
+
+The token only allows picture uploads. If it leaks, change it on Vercel and in the connection settings; nothing else is affected. Pictures must be JPG, PNG, WebP, GIF or AVIF and under 4 MB. Attach a picture while the story is still a draft, because published stories can't be changed from here.
+
 ## Using it
 
 Examples:

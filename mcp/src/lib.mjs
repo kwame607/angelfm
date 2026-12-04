@@ -63,3 +63,17 @@ export function keywords(title) {
   const stop = new Set(["the", "and", "for", "with", "from", "that", "this", "after", "over", "into", "says", "say", "has", "have", "are", "was", "will", "new"]);
   return [...new Set(title.toLowerCase().match(/[a-z0-9]{4,}/g) ?? [])].filter((w) => !stop.has(w)).slice(0, 6);
 }
+
+/** What kind of image these bytes are (by content, never by file name), or null. */
+export function sniffImage(buf) {
+  const b = buf;
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "jpeg";
+  if (b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "png";
+  if (b.length >= 6 && /^GIF8[79]a$/.test(b.subarray(0, 6).toString("latin1"))) return "gif";
+  if (b.length >= 12 && b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP") return "webp";
+  if (b.length >= 12 && b.subarray(4, 8).toString("latin1") === "ftyp" && /^avi[fs]$/.test(b.subarray(8, 12).toString("latin1"))) return "avif";
+  return null;
+}
+
+/** Largest file we send. The site accepts 5 MB, but its host cuts requests off a little above 4 MB. */
+export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
