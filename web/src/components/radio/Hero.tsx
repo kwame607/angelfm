@@ -37,7 +37,7 @@ export function Hero() {
   }, []);
 
   return (
-    <section ref={section} className="relative isolate -mt-[4.75rem] flex min-h-svh flex-col overflow-hidden bg-ink pt-[4.75rem] text-on-ink">
+    <section ref={section} className="hero-pad relative isolate -mt-[4.75rem] flex min-h-svh flex-col overflow-hidden bg-ink pt-[4.75rem] text-on-ink">
       <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 sm:px-6 lg:px-8">
         <div className="relative grid flex-1 items-center gap-1 py-2 md:grid-cols-[1.05fr_1fr] md:gap-6 md:py-6">
           {/* The record. Rays and radio waves are anchored to its centre so they always line up. */}

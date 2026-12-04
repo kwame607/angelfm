@@ -23,8 +23,8 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
     >
       <div className="site-theme flex min-h-screen flex-1 flex-col bg-paper text-body">
         <SampleNotice />
-        <BreakingBanner items={breaking} />
         <SiteHeader />
+        <BreakingBanner items={breaking} />
         <main id="main" className="flex-1">
           {children}
         </main>

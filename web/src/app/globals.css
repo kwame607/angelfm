@@ -144,6 +144,18 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
 /* Fine bars: on narrow screens drop every other bar so they never get cramped. */
 @media (max-width: 639px) { .bars-fine > span:nth-child(even) { display: none; } }
 
+/* Breaking-news pill: pulsing dot, and a soft fade when the story changes */
+/* On phones the pill is two lines tall: push the hero content down so it never covers the record. */
+@media (max-width: 767px) { html[data-breaking="true"] .hero-pad { padding-top: calc(4.75rem + 3.75rem); } }
+/* Home page only (the page that contains the hero): a zero-height anchor under the sticky header, pill floating over the hero. */
+body:has(.hero-pad) .breaking-wrap { position: relative; z-index: 40; height: 0; padding: 0; }
+body:has(.hero-pad) .breaking-pill { position: absolute; top: 0.5rem; left: 50%; width: min(46rem, calc(100% - 1.5rem)); max-width: none; transform: translateX(-50%); }
+.live-dot { animation: live-pulse 1.4s ease-in-out infinite; }
+@keyframes live-pulse { 50% { opacity: 0.3; } }
+.breaking-swap { animation: breaking-in 0.35s ease-out; }
+@keyframes breaking-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .live-dot, .breaking-swap { animation: none; } }
+
 /* Small "now playing" glyph for the header button */
 .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
 .eq > i { display: block; width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform-origin: bottom; transform: scaleY(0.35); }
