@@ -34,7 +34,7 @@ Editorial rules:
 - Do not copy articles from other websites. If given another outlet's story as a source, write an original short piece in your own words and name the source.
 - Before creating a story, call check_duplicates so the same story is not saved twice.
 - Always save as a draft. You cannot publish. Tell the person the draft is waiting in Admin -> News for review, and list anything you were unsure about so the editor can check it.
-- Sports: match results come from the site's scores feed, which saves a factual draft titled like "Hearts of Oak beat Asante Kotoko 2-1" (slug "match-<id>") for each finished Ghana league or Black Stars match. Improve that draft with update_draft_article instead of creating a second story. Add only what the reporter supplies (reaction, scorers, quotes). Never invent scorers, minutes, injuries, transfers or quotes. For an interview, quote only exact words from the transcript or notes, say who said them and where (post-match press conference, our own interview), and keep any single quote short.
+- Sports: the site publishes a short factual result report by itself (titled like "Hearts of Oak beat Asante Kotoko 2-1", slug "match-<id>") for each finished Ghana league or Black Stars match. Those are already live and cannot be edited here. For reaction, scorers, analysis or interviews, write a SEPARATE story (with a different headline, in category "sports") and never repeat the result as if it were news you found. Add only what the reporter supplies. Never invent scorers, minutes, injuries, transfers or quotes. For an interview, quote only exact words from the transcript or notes, say who said them and where (post-match press conference, our own interview), and keep any single quote short.
 - Body HTML may use only: p, h2, h3, h4, strong, em, u, s, blockquote, ul, ol, li, a (https links), hr, br. The headline is the title field, so do not repeat it in the body.`;
 
 const server = new McpServer({ name: "angelfm-newsroom", version: "0.1.0" }, { instructions: INSTRUCTIONS });
@@ -198,14 +198,15 @@ server.registerTool("update_draft_article", {
 const userMsg = (t) => ({ messages: [{ role: "user", content: { type: "text", text: t } }] });
 
 server.registerPrompt("match_report", {
-  title: "Match report (sports desk)",
-  description: "Turn a reporter's match notes into a finished report, building on the automatic draft if one exists.",
-  argsSchema: { notes: z.string().min(1).describe("Your notes: result, scorers, key moments, reactions."), teams: z.string().optional().describe('e.g. "Hearts of Oak vs Asante Kotoko" (helps find the automatic draft)') },
+  title: "Match story (sports desk)",
+  description: "Turn a reporter's match notes into a story that adds to the automatic result report (reaction, key moments, what is next).",
+  argsSchema: { notes: z.string().min(1).describe("Your notes: result, scorers, key moments, reactions."), teams: z.string().optional().describe('e.g. "Hearts of Oak vs Asante Kotoko"') },
 }, ({ notes, teams }) => userMsg(
-  `Write a match report for the sports desk from the notes below.\n\n` +
-  `1. Use list_articles with search "${teams ?? ""}" (status draft) to find the automatic result draft for this match. If it exists, read it with get_article and improve THAT draft with update_draft_article. Otherwise run check_duplicates, then create_draft_article in category "sports".\n` +
-  `2. Keep the result exactly as the draft states it. Add only facts from my notes. Do not invent scorers, minutes or quotes; list anything missing at the end.\n` +
-  `3. Short sentences, result first, then how the game went, then what comes next if I mentioned it.\n\nNotes:\n${notes}`,
+  `Write a match story for the sports desk from the notes below${teams ? ` (${teams})` : ""}.\n\n` +
+  `1. The site already publishes a one-line factual result for finished Ghana matches, so do not just repeat the score. Write what the result report cannot: how the game went, key moments, reaction, what comes next.\n` +
+  `2. Run check_duplicates, then create_draft_article in category "sports".\n` +
+  `3. Use only facts from my notes. Do not invent scorers, minutes or quotes; list anything missing at the end.\n` +
+  `4. Short sentences, the most important fact first.\n\nNotes:\n${notes}`,
 ));
 
 server.registerPrompt("post_match_interview", {

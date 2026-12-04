@@ -62,7 +62,7 @@ test("sports prompts exist and tell Claude to quote only exact words", async () 
   assert.match(t, /exact words/);
   assert.match(t, /We were good\./);
   const m = await client.getPrompt({ name: "match_report", arguments: { notes: "2-1, late winner" } });
-  assert.match(m.messages[0].content.text, /update_draft_article/);
+  assert.match(m.messages[0].content.text, /create_draft_article/);
   assert.match(client.getInstructions() ?? "", /match-<id>/);
 });
 
