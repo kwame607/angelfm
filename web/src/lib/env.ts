@@ -33,6 +33,8 @@ const serverSchema = z.object({
   /** Optional tuning. Defaults suit the free plan (100 calls a day). See docs/SCORES.md. */
   // Shared secret Vercel Cron sends to /api/cron/* (set CRON_SECRET in Vercel; 16+ characters).
   CRON_SECRET: z.string().min(16).optional(),
+  // Lets the newsroom Claude connection upload pictures (POST /api/newsroom/upload). 24+ random characters; leave unset to switch the route off.
+  NEWSROOM_UPLOAD_TOKEN: z.string().min(24).optional(),
   SCORES_DAILY_BUDGET: z.coerce.number().int().min(1).max(100000).optional(),
   // Days either side of today that /sports offers. Free plan = 1; paid plans can use up to 7.
   SCORES_WINDOW_DAYS: z.coerce.number().int().min(1).max(7).optional(),

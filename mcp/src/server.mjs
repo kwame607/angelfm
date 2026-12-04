@@ -15,7 +15,10 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { htmlToText, keywords, makeExcerpt, sanitizeArticleHtml, slugify, uniqueSlug, SLUG_PATTERN } from "./lib.mjs";
+import { readFile, stat } from "node:fs/promises";
+import { homedir } from "node:os";
+import path from "node:path";
+import { MAX_IMAGE_BYTES, htmlToText, keywords, sniffImage, makeExcerpt, sanitizeArticleHtml, slugify, uniqueSlug, SLUG_PATTERN } from "./lib.mjs";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SECRET_KEY;
@@ -35,6 +38,7 @@ Editorial rules:
 - Before creating a story, call check_duplicates so the same story is not saved twice.
 - Always save as a draft. You cannot publish. Tell the person the draft is waiting in Admin -> News for review, and list anything you were unsure about so the editor can check it.
 - Sports: the site publishes a short factual result report by itself (titled like "Hearts of Oak beat Asante Kotoko 2-1", slug "match-<id>") for each finished Ghana league or Black Stars match, and for the big clubs (Premier League big six, Real Madrid, Barcelona, Atlético Madrid, Bayern, PSG), with scorers and minutes. Those are already live and cannot be edited here. For reaction, scorers, analysis or interviews, write a SEPARATE story (with a different headline, in category "sports") and never repeat the result as if it were news you found. Add only what the reporter supplies. Never invent scorers, minutes, injuries, transfers or quotes. For an interview, quote only exact words from the transcript or notes, say who said them and where (post-match press conference, our own interview), and keep any single quote short.
+- Pictures: upload_image adds a picture from the person's computer to the media library (only when they name the file and ask for it), then use the returned id as featured_image_id with a short, accurate image_alt describing what the picture shows. Never upload anything else. Published stories cannot be changed here, so attach the picture while the story is still a draft.
 - Body HTML may use only: p, h2, h3, h4, strong, em, u, s, blockquote, ul, ol, li, a (https links), hr, br. The headline is the title field, so do not repeat it in the body.`;
 
 const server = new McpServer({ name: "angelfm-newsroom", version: "0.1.0" }, { instructions: INSTRUCTIONS });
@@ -124,13 +128,52 @@ server.registerTool("check_duplicates", {
 });
 
 server.registerTool("list_media", {
-  title: "List uploaded images", description: "List images uploaded to the site (id, file name, alt text) so one can be set as a story's featured image. Upload new pictures in Admin -> Media.",
+  title: "List uploaded images", description: "List images uploaded to the site (id, file name, alt text) so one can be set as a story's featured image. Add a new picture with upload_image or in Admin -> Media.",
   inputSchema: { search: z.string().trim().max(60).optional(), limit: z.number().int().min(1).max(40).default(15) }, annotations: { readOnlyHint: true },
 }, async ({ search, limit }) => {
   let q = db.from("media").select("id,filename,alt_text,folder,width,height,created_at").like("mime_type", "image/%").order("created_at", { ascending: false }).limit(limit);
   if (search) q = q.ilike("filename", `%${search.replace(/[%_\\]/g, " ")}%`);
   const { data, error } = await q;
   return error ? fail(error.message) : text(data);
+});
+
+server.registerTool("upload_image", {
+  title: "Upload a picture", description: "Add a picture from this computer to the site's media library, then use its id as a story's featured_image_id. Only for a picture the person named. It can only add images: nothing is deleted or replaced.",
+  inputSchema: {
+    file_path: z.string().trim().min(1).max(500).describe("Full path of the image on this computer, e.g. /home/ama/Downloads/knust.png or ~/Downloads/knust.png."),
+    alt_text: z.string().trim().max(300).optional().describe("Short description of what the picture shows, for screen readers."),
+    folder: z.enum(["news", "general"]).default("news"),
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+}, async ({ file_path, alt_text, folder }) => {
+  const site = process.env.SITE_URL, token = process.env.NEWSROOM_UPLOAD_TOKEN;
+  if (!site || !token) return fail("Picture upload is not set up on this computer. Add SITE_URL and NEWSROOM_UPLOAD_TOKEN to the connection settings (see mcp/README.md), then restart Claude. Until then, upload the picture in Admin -> Media.");
+  const full = file_path === "~" || file_path.startsWith("~/") ? path.join(homedir(), file_path.slice(1)) : file_path;
+  if (!path.isAbsolute(full)) return fail("Give the full path of the file, starting with / (or ~/).");
+  let info;
+  try { info = await stat(full); } catch { return fail(`No file found at ${full}.`); }
+  if (!info.isFile()) return fail("That path is not a file.");
+  if (info.size > MAX_IMAGE_BYTES) return fail("That image is larger than 4 MB. Make it smaller (or upload it in Admin -> Media, which shrinks big photos for you) and try again.");
+  const bytes = await readFile(full);
+  const kind = sniffImage(bytes);
+  if (!kind) return fail("That file is not a JPG, PNG, WebP, GIF or AVIF image.");
+
+  const form = new FormData();
+  form.append("file", new Blob([bytes], { type: `image/${kind}` }), path.basename(full).slice(0, 200));
+  form.append("folder", folder);
+  if (alt_text) form.append("alt_text", alt_text);
+  let res;
+  try {
+    res = await fetch(`${site.replace(/\/$/, "")}/api/newsroom/upload`, { method: "POST", headers: { authorization: `Bearer ${token}` }, body: form, signal: AbortSignal.timeout(30000) });
+  } catch {
+    return fail("Could not reach the website to upload the picture. Check SITE_URL and the internet connection.");
+  }
+  let body = {};
+  try { body = await res.json(); } catch { /* not JSON */ }
+  if (res.status === 401) return fail("The website rejected the upload token. Check NEWSROOM_UPLOAD_TOKEN matches the one set on the website.");
+  if (res.status === 503) return fail("Picture upload is switched off on the website (NEWSROOM_UPLOAD_TOKEN or file storage is not set there).");
+  if (!res.ok) return fail(`The website could not take the picture: ${typeof body.error === "string" ? body.error : `error ${res.status}`}`);
+  return text({ id: body.id, url: body.url, width: body.width, height: body.height, next: "Use this id as featured_image_id when saving the draft (and write an accurate image_alt)." });
 });
 
 server.registerTool("create_draft_article", {

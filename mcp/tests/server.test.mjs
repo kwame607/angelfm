@@ -5,9 +5,22 @@ import http from "node:http";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
+const uploads = [];
 const requests = [];
 let articles = [];
 const fake = http.createServer((req, res) => {
+  if (req.url === "/api/newsroom/upload") {
+    const chunks = [];
+    req.on("data", (c) => chunks.push(c));
+    req.on("end", () => {
+      const raw = Buffer.concat(chunks);
+      uploads.push({ auth: req.headers.authorization, type: req.headers["content-type"], size: raw.length, text: raw.toString("latin1") });
+      const bad = req.headers.authorization !== "Bearer upload-token-0123456789abcdef";
+      res.writeHead(bad ? 401 : 201, { "content-type": "application/json" });
+      res.end(JSON.stringify(bad ? { error: "unauthorized" } : { id: "33333333-3333-4333-8333-333333333333", url: "https://cdn.example/knust.webp", width: 706, height: 424 }));
+    });
+    return;
+  }
   let raw = "";
   req.on("data", (c) => (raw += c));
   req.on("end", () => {
@@ -34,7 +47,7 @@ test.before(async () => {
   await new Promise((r) => fake.listen(0, "127.0.0.1", r));
   const transport = new StdioClientTransport({
     command: process.execPath, args: ["src/server.mjs"],
-    env: { ...process.env, NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${fake.address().port}`, SUPABASE_SECRET_KEY: "test-key" },
+    env: { ...process.env, NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${fake.address().port}`, SUPABASE_SECRET_KEY: "test-key", SITE_URL: `http://127.0.0.1:${fake.address().port}`, NEWSROOM_UPLOAD_TOKEN: "upload-token-0123456789abcdef" },
   });
   client = new Client({ name: "test", version: "0" });
   await client.connect(transport);
@@ -46,7 +59,7 @@ const out = (r) => r.content[0].text;
 
 test("exposes drafting tools and no publish or delete tool", async () => {
   const names = (await client.listTools()).tools.map((t) => t.name).sort();
-  assert.deepEqual(names, ["check_duplicates", "create_draft_article", "get_article", "list_articles", "list_categories", "list_media", "update_draft_article"]);
+  assert.deepEqual(names, ["check_duplicates", "create_draft_article", "get_article", "list_articles", "list_categories", "list_media", "update_draft_article", "upload_image"]);
   assert.ok(!names.some((n) => /publish|delete|remove/.test(n)));
 });
 
@@ -91,4 +104,54 @@ test("a published story cannot be edited", async () => {
   assert.ok(r.isError);
   assert.match(out(r), /published/);
   assert.ok(!requests.some((q) => q.method === "PATCH"));
+});
+
+
+// ---- picture upload
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(64, 1)]);
+
+test("upload_image sends a real picture to the site with the token and returns the new id", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "mcp-img-"));
+  const file = path.join(dir, "knust.png");
+  await writeFile(file, PNG);
+  uploads.length = 0;
+  const r = await run("upload_image", { file_path: file, alt_text: "The KNUST gate", folder: "news" });
+  assert.ok(!r.isError, out(r));
+  assert.match(out(r), /33333333-3333-4333-8333-333333333333/);
+  assert.equal(uploads.length, 1);
+  assert.equal(uploads[0].auth, "Bearer upload-token-0123456789abcdef");
+  assert.match(uploads[0].type, /multipart\/form-data/);
+  assert.match(uploads[0].text, /filename="knust\.png"/);
+  assert.match(uploads[0].text, /The KNUST gate/);
+  assert.ok(!out(r).includes("upload-token"), "the token is never shown to Claude");
+});
+
+test("upload_image refuses non-images, missing files, relative paths and oversized files before sending anything", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "mcp-img-"));
+  const fakePng = path.join(dir, "evil.png"); await writeFile(fakePng, "<script>alert(1)</script>");
+  const big = path.join(dir, "big.png"); await writeFile(big, Buffer.concat([PNG, Buffer.alloc(4 * 1024 * 1024)]));
+  uploads.length = 0;
+  assert.match(out(await run("upload_image", { file_path: fakePng })), /not a JPG, PNG/);
+  assert.match(out(await run("upload_image", { file_path: path.join(dir, "nope.png") })), /No file found/);
+  assert.match(out(await run("upload_image", { file_path: "knust.png" })), /full path/);
+  assert.match(out(await run("upload_image", { file_path: big })), /larger than 4 MB/);
+  assert.match(out(await run("upload_image", { file_path: dir })), /not a file/);
+  assert.equal(uploads.length, 0);
+});
+
+test("upload_image explains clearly when it is not set up", async () => {
+  const t = new StdioClientTransport({
+    command: process.execPath, args: ["src/server.mjs"],
+    env: { ...process.env, NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${fake.address().port}`, SUPABASE_SECRET_KEY: "test-key", SITE_URL: "", NEWSROOM_UPLOAD_TOKEN: "" },
+  });
+  const c = new Client({ name: "test2", version: "0" });
+  await c.connect(t);
+  try {
+    const r = await c.callTool({ name: "upload_image", arguments: { file_path: "/tmp/x.png" } });
+    assert.equal(r.isError, true);
+    assert.match(r.content[0].text, /not set up on this computer/);
+  } finally { await c.close(); }
 });
