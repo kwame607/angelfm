@@ -28,6 +28,18 @@ export interface Fixture {
   goals: { home: number | null; away: number | null };
 }
 
+/** One goal in a match, from the provider's event list. */
+export interface GoalEvent {
+  /** Minute shown on the clock (45 for first-half stoppage time, etc.). */
+  minute: number;
+  /** Stoppage-time minutes on top of `minute`, or null. */
+  extra: number | null;
+  player: string | null;
+  /** The team name the provider listed the event under. */
+  team: string;
+  kind: "goal" | "penalty" | "own";
+}
+
 export interface FixturesResult {
   /** YYYY-MM-DD (Ghana time). */
   date: string;

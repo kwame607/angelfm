@@ -1,10 +1,10 @@
 import type { Provider } from "./provider.ts";
 import { LEAGUE_BY_ID } from "./leagues.ts";
 import {
-  DEFAULT_TTL, currentSeason, ghanaDate, isFixturesFresh, isServableDate, normalizeFixtures, normalizeStandings, type Ttl,
+  DEFAULT_TTL, currentSeason, ghanaDate, isFixturesFresh, isServableDate, normalizeFixtures, normalizeGoalEvents, normalizeStandings, type Ttl,
 } from "./logic.ts";
 import {
-  ScoresError, type Fixture, type FixturesResult, type StandingsGroup, type StandingsResult,
+  ScoresError, type Fixture, type FixturesResult, type GoalEvent, type StandingsGroup, type StandingsResult,
 } from "./types.ts";
 
 /**
@@ -47,6 +47,8 @@ export interface ScoresOptions {
 export interface ScoresService {
   getFixtures(date: string): Promise<FixturesResult>;
   getStandings(leagueId: number): Promise<StandingsResult>;
+  /** Goals of a FINISHED match. Cached for good, so each match costs one provider call at most. */
+  getMatchGoals(fixtureId: number): Promise<GoalEvent[]>;
 }
 
 interface FixturesPayload { fixtures: Fixture[] }
@@ -147,6 +149,19 @@ export function createScoresService(opts: ScoresOptions): ScoresService {
         async () => ({ fixtures: normalizeFixtures(await callProvider("/fixtures", { date, timezone: "Africa/Accra" })) }),
       );
       return { date, fixtures: r.value.fixtures, fetchedAt: r.fetchedAt, stale: r.stale };
+    },
+
+    async getMatchGoals(fixtureId) {
+      if (!Number.isInteger(fixtureId) || fixtureId <= 0) throw new ScoresError("bad_request", "bad fixture id");
+      const isGoals = (p: unknown): p is { goals: GoalEvent[] } =>
+        typeof p === "object" && p !== null && Array.isArray((p as { goals: unknown }).goals);
+      const r = await serve(
+        `events:${fixtureId}`,
+        isGoals,
+        () => true, // a finished match does not change, so the saved copy never expires
+        async () => ({ goals: normalizeGoalEvents(await callProvider("/fixtures/events", { fixture: String(fixtureId) })) }),
+      );
+      return r.value.goals;
     },
 
     async getStandings(leagueId) {
