@@ -1,5 +1,5 @@
 import type {
-  Fixture, ScoreCategory, ScoreTeam, StandingRow, StandingsGroup,
+  Fixture, GoalEvent, ScoreCategory, ScoreTeam, StandingRow, StandingsGroup,
 } from "./types.ts";
 import { CATEGORY_ORDER, LEAGUE_BY_ID } from "./leagues.ts";
 
@@ -246,4 +246,25 @@ export function statusInfo(f: Fixture): { kind: StatusKind; text: string } {
 
 export function scoreText(f: Fixture): string {
   return f.goals.home === null || f.goals.away === null ? "–" : `${f.goals.home} – ${f.goals.away}`;
+}
+
+
+/** Goals from the provider's /fixtures/events list. Missed penalties, cards and substitutions are dropped. */
+export function normalizeGoalEvents(rows: unknown): GoalEvent[] {
+  if (!Array.isArray(rows)) return [];
+  const out: GoalEvent[] = [];
+  for (const raw of rows) {
+    const r = obj(raw), t = obj(r.time), tm = obj(r.team), pl = obj(r.player);
+    if (text(r.type, 20) !== "Goal") continue;
+    const detail = text(r.detail, 30).toLowerCase();
+    if (detail.includes("missed")) continue;
+    const minute = int(t.elapsed);
+    const team = text(tm.name, 80);
+    if (minute === null || !team) continue;
+    out.push({
+      minute, extra: int(t.extra), player: text(pl.name, 80) || null, team,
+      kind: detail.includes("own") ? "own" : detail.includes("pen") ? "penalty" : "goal",
+    });
+  }
+  return out.sort((a, b) => a.minute + (a.extra ?? 0) / 100 - (b.minute + (b.extra ?? 0) / 100));
 }

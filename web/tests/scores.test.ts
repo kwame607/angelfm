@@ -363,3 +363,18 @@ test("service: the allowed day window is configurable (free plan = 1 day either 
   await assert.rejects(paid.svc.getFixtures("2026-12-04"), (e: unknown) => (e as ScoresError).code === "bad_request");
   assert.ok(isServableDate("2026-12-03", "2026-11-30", 3) && !isServableDate("2026-12-04", "2026-11-30", 3));
 });
+
+test("service: a finished match's goals cost one provider call, then are kept for good", async () => {
+  const s = setup({ body: () => [{ time: { elapsed: 90, extra: 1 }, team: { name: "Arsenal" }, player: { name: "A. One" }, type: "Goal", detail: "Normal Goal" }] });
+  const a = await s.svc.getMatchGoals(55);
+  assert.deepEqual(a.map((g) => [g.minute, g.extra, g.player]), [[90, 1, "A. One"]]);
+  s.advance(48 * 60 * MIN);
+  await s.svc.getMatchGoals(55);
+  assert.equal(s.calls(), 1);
+  await assert.rejects(s.svc.getMatchGoals(-1), (e: unknown) => e instanceof ScoresError && e.code === "bad_request");
+});
+test("service: goal lookups respect the daily budget", async () => {
+  const s = setup({ budget: 1, body: () => [] });
+  await s.svc.getMatchGoals(1);
+  await assert.rejects(s.svc.getMatchGoals(2), (e: unknown) => e instanceof ScoresError && e.code === "budget");
+});

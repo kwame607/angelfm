@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { getServerEnv, isScoresConfigured, isSupabaseConfigured } from "@/lib/env";
 import { addDays, ghanaDate } from "@/lib/scores/logic.ts";
 import { publishMatchReports } from "@/lib/scores/reports-store";
-import { loadFixtures } from "@/lib/scores/server";
+import { loadFixtures, loadMatchGoals } from "@/lib/scores/server";
 import type { Fixture } from "@/lib/scores/types.ts";
 
 function authorised(request: NextRequest): boolean {
@@ -17,7 +17,7 @@ function authorised(request: NextRequest): boolean {
 
 /**
  * Called on a schedule (GitHub Actions, see .github/workflows). Looks at today's and
- * yesterday's results and publishes a short factual report for each finished Ghana match.
+ * yesterday's results and publishes a news story for each finished match we cover (Ghana, Black Stars, big clubs).
  */
 export async function GET(request: NextRequest) {
   if (!getServerEnv().CRON_SECRET || !isSupabaseConfigured() || !isScoresConfigured()) {
@@ -31,7 +31,10 @@ export async function GET(request: NextRequest) {
       const r = await loadFixtures(date);
       if (r.state === "ok") fixtures.push(...r.data.fixtures);
     }
-    return Response.json({ checked: fixtures.length, published: await publishMatchReports(fixtures) });
+    return Response.json({ checked: fixtures.length, published: await publishMatchReports(fixtures, async (id) => {
+        const r = await loadMatchGoals(id);
+        return r.state === "ok" ? r.data : null;
+      }) });
   } catch (e) {
     console.warn("[match-reports] run failed:", e instanceof Error ? e.message : e);
     return Response.json({ error: "failed" }, { status: 500 });

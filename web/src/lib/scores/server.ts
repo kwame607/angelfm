@@ -4,7 +4,7 @@ import { createApiFootballProvider } from "./provider.ts";
 import { DEFAULT_TTL } from "./logic.ts";
 import { createScoresService, type ScoresService } from "./service.ts";
 import { createSupabaseStore } from "./store-supabase.ts";
-import { ScoresError, type FixturesResult, type ScoresErrorCode, type StandingsResult } from "./types.ts";
+import { ScoresError, type FixturesResult, type GoalEvent, type ScoresErrorCode, type StandingsResult } from "./types.ts";
 
 /**
  * Server entry point for the scores pages and API routes. Pages ask for an
@@ -60,6 +60,8 @@ async function run<T>(fn: (s: ScoresService) => Promise<T>): Promise<ScoresOutco
 
 export const loadFixtures = (date: string): Promise<ScoresOutcome<FixturesResult>> => run((s) => s.getFixtures(date));
 export const loadStandings = (leagueId: number): Promise<ScoresOutcome<StandingsResult>> => run((s) => s.getStandings(leagueId));
+
+export const loadMatchGoals = (fixtureId: number): Promise<ScoresOutcome<GoalEvent[]>> => run((s) => s.getMatchGoals(fixtureId));
 
 /** Page-level display settings (what the plan allows). */
 export function getScoresDisplay(): { windowDays: number; showTables: boolean } {

@@ -56,7 +56,7 @@ Examples:
 
 Two ready-made prompts appear in Claude's prompt picker (the **+** menu in Claude Desktop):
 
-The site already publishes a short factual result report by itself for finished Ghana league and Black Stars matches. The prompts are for the stories only a person can add:
+The site already publishes a short factual result report by itself for finished Ghana league and Black Stars matches and for the big clubs. The prompts are for the stories only a person can add:
 
 - **Match story**: paste your notes from the game. Claude writes how the game went, key moments, reaction and what is next, and saves it as a draft.
 - **Post-match interview**: paste a transcript or notes, say who spoke and where. Claude writes a short reaction story that quotes only the exact words you gave it.
