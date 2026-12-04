@@ -1,4 +1,4 @@
-# Every 30 minutes: refreshes world-news headlines and saves draft reports for finished Ghana matches.
+# Every 30 minutes: refreshes world-news headlines and publishes short result reports for finished Ghana matches.
 # Vercel's free (Hobby) plan only allows one cron run per day (see web/vercel.json),
 # so this free GitHub job does the frequent refresh instead.
 #

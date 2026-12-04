@@ -70,9 +70,11 @@ export default async function ArticlePage({ params }: Props) {
             {article.author && <span>By <strong className="text-body">{article.author}</strong> · </span>}
             <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
           </p>
-          <div className="mt-6">
-            <MediaFrame src={article.imageUrl} alt={article.imageAlt} ratio="aspect-[16/9]" priority sizes="(min-width: 1024px) 66vw, 100vw" />
-          </div>
+          {article.imageUrl && (
+            <div className="mt-6">
+              <MediaFrame src={article.imageUrl} alt={article.imageAlt} ratio="aspect-[16/9]" priority sizes="(min-width: 1024px) 66vw, 100vw" />
+            </div>
+          )}
           <ArticleBody html={article.bodyHtml} className="mx-auto mt-8 max-w-2xl" />
           <div className="mx-auto mt-10 max-w-2xl border-t border-rule pt-6">
             <ShareLinks url={url} title={article.title} />

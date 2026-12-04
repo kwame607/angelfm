@@ -25,15 +25,37 @@ export function ArticleCard({ article, variant = "standard", priority = false, h
   if (variant === "compact") {
     return (
       <article className="group relative flex items-center gap-4 rounded-2xl p-2 transition-colors hover:bg-chip">
-        <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-ink">
-          {article.imageUrl && <Image src={article.imageUrl} alt="" fill sizes="80px" className="object-cover" />}
-        </div>
+        {article.imageUrl && (
+          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-ink">
+            <Image src={article.imageUrl} alt="" fill sizes="80px" className="object-cover" />
+          </div>
+        )}
         <div className="min-w-0">
           <H className="text-base font-bold leading-snug">
             <Link href={href} className="after:absolute after:inset-0">{article.title}</Link>
           </H>
           <p className="mt-1 text-xs text-muted">
             {article.category.name} · <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
+          </p>
+        </div>
+      </article>
+    );
+  }
+
+  if (variant === "lead" && !article.imageUrl) {
+    // No photo: a text-only lead on a dark panel, like the World page, instead of an empty picture.
+    return (
+      <article className="group relative isolate overflow-hidden rounded-[1.75rem] bg-ink text-white">
+        <div aria-hidden className="absolute inset-y-0 left-0 w-1.5 bg-angel-gold" />
+        <div className="flex min-h-[15rem] flex-col justify-end p-6 sm:min-h-[18rem] sm:p-10">
+          <div><Chip article={article} onDark /></div>
+          <H className={`mt-3 max-w-3xl font-extrabold leading-tight ${article.title.length > 55 ? "text-2xl sm:text-4xl" : "text-3xl sm:text-5xl"}`}>
+            <Link href={href} className="after:absolute after:inset-0">{article.title}</Link>
+          </H>
+          <p className="mt-3 max-w-2xl text-white/85 line-clamp-3 sm:text-lg">{article.excerpt}</p>
+          <p className="mt-3 text-sm text-white/70">
+            {article.author && <span>{article.author} · </span>}
+            <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
           </p>
         </div>
       </article>
@@ -63,14 +85,18 @@ export function ArticleCard({ article, variant = "standard", priority = false, h
 
   return (
     <article className="group relative flex flex-col gap-4 rounded-2xl border border-rule bg-surface p-3 transition-shadow duration-300 hover:shadow-[0_14px_34px_-16px_rgba(0,0,0,0.35)]">
-      <MediaFrame src={article.imageUrl} alt={article.imageAlt} ratio="aspect-[3/2]" priority={priority} zoom
-        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
+      {article.imageUrl ? (
+        <MediaFrame src={article.imageUrl} alt={article.imageAlt} ratio="aspect-[3/2]" priority={priority} zoom
+          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
+      ) : (
+        <div aria-hidden className="mx-1 mt-1 h-1 w-10 rounded-full bg-angel-gold" />
+      )}
       <div className="px-1 pb-1">
         <Chip article={article} />
         <H className="mt-2.5 text-xl font-bold leading-snug">
           <Link href={href} className="after:absolute after:inset-0 group-hover:underline decoration-2 underline-offset-4">{article.title}</Link>
         </H>
-        <p className="mt-2 line-clamp-2 text-sm text-muted">{article.excerpt}</p>
+        <p className={`mt-2 text-sm text-muted ${article.imageUrl ? "line-clamp-2" : "line-clamp-4"}`}>{article.excerpt}</p>
         <p className="mt-2 text-xs text-muted">
           {article.author && <span>{article.author} · </span>}
           <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>

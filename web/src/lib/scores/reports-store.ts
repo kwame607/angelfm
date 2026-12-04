@@ -6,11 +6,13 @@ import type { Fixture } from "./types.ts";
 const AUTHOR = "Angel FM Sports Desk";
 
 /**
- * Saves a DRAFT report for each finished Ghana-relevant match. A match that
- * already has an article (draft, edited or published) is left alone, so the
- * newsroom's edits are never overwritten. Returns how many new drafts were made.
+ * Publishes a short factual report for each finished Ghana-relevant match. The
+ * reports contain only the result (teams, score, competition, date), so they go
+ * straight to the site. A match that already has an article (published, or one the
+ * newsroom wrote or edited) is left alone, so nothing is ever overwritten.
+ * Returns how many new reports were published.
  */
-export async function saveMatchReportDrafts(fixtures: Fixture[]): Promise<number> {
+export async function publishMatchReports(fixtures: Fixture[]): Promise<number> {
   const todo = reportableFixtures(fixtures);
   if (!todo.length) return 0;
   const db = createAdminClient();
@@ -24,11 +26,12 @@ export async function saveMatchReportDrafts(fixtures: Fixture[]): Promise<number
     categoryId = data.id as string;
   }
 
+  const publishedAt = new Date().toISOString();
   const rows = todo.map((f) => {
     const r = buildMatchReport(f);
     return {
       slug: r.slug, title: r.title, excerpt: r.excerpt, body_html: r.bodyHtml,
-      category_id: categoryId, author_name: AUTHOR, status: "draft", image_alt: "",
+      category_id: categoryId, author_name: AUTHOR, status: "published", published_at: publishedAt, image_alt: "",
     };
   });
   const { data, error } = await db.from("news_articles").upsert(rows, { onConflict: "slug", ignoreDuplicates: true }).select("id");

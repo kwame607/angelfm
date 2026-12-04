@@ -3,8 +3,8 @@ import type { Fixture } from "./types.ts";
 /**
  * Turns a finished match into a short, factual news report. Only facts the
  * scores feed really gives us are used (teams, score, competition, date), so
- * nothing is invented. Reports are saved as DRAFTS for the sports desk to
- * add reaction and quotes to, then publish.
+ * nothing is invented. Because they are only facts, they are published
+ * automatically; reaction and quotes go in separate stories written by the sports desk.
  */
 
 export interface MatchReport {
