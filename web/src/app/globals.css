@@ -223,3 +223,81 @@ body:has(.hero-pad) .breaking-pill { position: absolute; top: 0.5rem; left: 50%;
 
 .vinyl-btn:hover .vinyl-core circle { fill: #17181d; }
 .vinyl-btn:active { transform: scale(0.99); }
+
+/* ------------------------------------------------------------------ */
+/* Newsroom: printed-paper look. Scoped to `.news-paper`, so the radio */
+/* homepage and the rest of the site keep their own style.             */
+/* ------------------------------------------------------------------ */
+.site-theme.news-paper {
+  --color-paper: #ebe6dd;
+  --color-surface: #f6f3ec;
+  --color-chip: #e6dfd2;
+  --color-rule: #c4bba9;
+  --color-body: #3a3129;
+  --color-muted: #6b6155;
+  --color-accent: #8a6300;
+  --font-display: var(--font-paper-display), Georgia, "Times New Roman", serif;
+}
+html[data-theme="dark"] .site-theme.news-paper {
+  --color-paper: #15130f;
+  --color-surface: #1d1a15;
+  --color-chip: #2a251e;
+  --color-rule: #4a4236;
+  --color-body: #ece6da;
+  --color-muted: #a99f90;
+  --color-accent: #ffd866;
+}
+html:has(.news-paper) body { background: #ebe6dd; }
+html[data-theme="dark"]:has(.news-paper) body { background: #15130f; }
+
+/* The breaking-news pill sits above the paper, not between masthead and page. */
+.news-paper .breaking-wrap { order: -1; }
+
+.news-paper .np-display {
+  font-family: var(--font-paper-display), Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.news-paper :is(h1, h2, h3, h4) { letter-spacing: -0.012em; }
+.np-sheet { background: var(--color-surface); }
+@utility np-rule-t { border-top: 1px dotted var(--color-rule); }
+@utility np-rule-b { border-bottom: 1px dotted var(--color-rule); }
+@utility np-rule-l { border-left: 1px dotted var(--color-rule); }
+@utility np-no-rule-t { border-top: 0; }
+.np-link { transition: color 0.15s ease, text-decoration-color 0.15s ease; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+.np-story:hover .np-link, .np-link:hover { text-decoration-color: currentColor; }
+.np-story:hover .np-thumb { opacity: 0.92; }
+.np-thumb { transition: opacity 0.2s ease; }
+.news-paper :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.news-paper ::selection { background: #e8cf86; color: #2a2118; }
+.np-h-feature { font-size: clamp(2.5rem, 6.2vw, 5rem); }
+.np-h-intro { font-size: clamp(2.75rem, 8.4vw, 6rem); line-height: 0.98; }
+.np-h-xl { font-size: clamp(2rem, 3.4vw, 2.75rem); }
+.np-h-lg { font-size: clamp(1.625rem, 2.4vw, 2rem); }
+.np-h-md { font-size: 1.5rem; }
+.np-h-sm { font-size: 1.25rem; line-height: 1.15; }
+.np-rail::-webkit-scrollbar { height: 0; }
+
+/* Article typography on paper */
+.news-paper .article-body {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: var(--color-body);
+}
+.news-paper .article-body h2, .news-paper .article-body h3 { font-family: var(--font-paper-display), Georgia, serif; font-weight: 400; line-height: 1.1; }
+.news-paper .article-body h2 { font-size: 2rem; margin-top: 2.5rem; }
+.news-paper .article-body h3 { font-size: 1.5rem; margin-top: 2rem; }
+.news-paper .article-body blockquote {
+  border: 0; border-top: 1px dotted var(--color-rule); border-bottom: 1px dotted var(--color-rule);
+  padding: 1.25rem 0; font-family: var(--font-paper-display), Georgia, serif; font-style: italic;
+  font-size: 1.625rem; line-height: 1.25; color: var(--color-body);
+}
+.news-paper .article-body a { text-decoration-thickness: 1px; }
+.news-paper .article-body img { border-radius: 2px; }
+.news-paper .article-body hr { border-top: 1px dotted var(--color-rule); }
+@media (prefers-reduced-motion: reduce) {
+  .np-thumb, .np-link { transition: none; }
+}

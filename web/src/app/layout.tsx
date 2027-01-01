@@ -22,6 +22,14 @@ const serif = localFont({
   display: "swap",
   weight: "200 900",
 });
+const paperDisplay = localFont({
+  src: [
+    { path: "../fonts/instrument-serif-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/instrument-serif-latin-400-italic.woff2", weight: "400", style: "italic" },
+  ],
+  variable: "--font-paper-display",
+  display: "swap",
+});
 const condensed = localFont({
   src: [
     { path: "../fonts/barlow-condensed-latin-500-normal.woff2", weight: "500" },
@@ -58,7 +66,7 @@ const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("angel-theme");
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${display.variable} ${serif.variable} ${condensed.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${display.variable} ${serif.variable} ${condensed.variable} ${paperDisplay.variable}`}>
       <head>
         {/* Applies the saved (or system) theme before first paint, so there is no flash. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
