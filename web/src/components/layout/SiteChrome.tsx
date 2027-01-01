@@ -10,7 +10,16 @@ import { SiteFooter } from "./SiteFooter";
  * Public-site frame. The radio provider lives here so the audio element
  * persists while visitors navigate between public pages.
  */
-export async function SiteChrome({ children }: { children: React.ReactNode }) {
+export async function SiteChrome({
+  children,
+  header,
+  className = "",
+}: {
+  children: React.ReactNode;
+  /** Replaces the default floating navigation (the newsroom uses its own masthead). */
+  header?: React.ReactNode;
+  className?: string;
+}) {
   const [radio, breaking] = await Promise.all([getPublicRadioConfig(), getBreakingNews()]);
   return (
     <RadioProvider
@@ -21,9 +30,9 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
         hasMetadata: Boolean(radio.metadataUrl),
       }}
     >
-      <div className="site-theme flex min-h-screen flex-1 flex-col bg-paper text-body">
+      <div className={`site-theme flex min-h-screen flex-1 flex-col bg-paper text-body ${className}`}>
         <SampleNotice />
-        <SiteHeader />
+        {header ?? <SiteHeader />}
         <BreakingBanner items={breaking} />
         <main id="main" className="flex-1">
           {children}
