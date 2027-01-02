@@ -229,13 +229,14 @@ body:has(.hero-pad) .breaking-pill { position: absolute; top: 0.5rem; left: 50%;
 /* homepage and the rest of the site keep their own style.             */
 /* ------------------------------------------------------------------ */
 .site-theme.news-paper {
-  --color-paper: #ebe6dd;
-  --color-surface: #f6f3ec;
-  --color-chip: #e6dfd2;
-  --color-rule: #c4bba9;
-  --color-body: #3a3129;
-  --color-muted: #6b6155;
-  --color-accent: #8a6300;
+  --color-paper: #d9d1bd;
+  --color-surface: #e8e1cf;
+  --color-chip: #ddd5c0;
+  --color-rule: #b3a88f;
+  --color-body: #2f2820;
+  --color-muted: #5c5246;
+  --color-accent: #7d5900;
+  --np-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 0 0.12 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --font-display: var(--font-paper-display), Georgia, "Times New Roman", serif;
 }
 html[data-theme="dark"] .site-theme.news-paper {
@@ -247,8 +248,12 @@ html[data-theme="dark"] .site-theme.news-paper {
   --color-muted: #a99f90;
   --color-accent: #ffd866;
 }
-html:has(.news-paper) body { background: #ebe6dd; }
+html:has(.news-paper) body { background: #d9d1bd; }
+/* Newsprint grain: a tiled noise layer over the paper colour. */
+.news-paper.bg-paper { background-image: var(--np-grain); }
+.np-sheet { background-image: var(--np-grain); }
 html[data-theme="dark"]:has(.news-paper) body { background: #15130f; }
+html[data-theme="dark"] .news-paper.bg-paper, html[data-theme="dark"] .np-sheet { background-image: none; }
 
 /* The breaking-news pill sits above the paper, not between masthead and page. */
 .news-paper .breaking-wrap { order: -1; }
@@ -261,7 +266,7 @@ html[data-theme="dark"]:has(.news-paper) body { background: #15130f; }
   text-wrap: balance;
 }
 .news-paper :is(h1, h2, h3, h4) { letter-spacing: -0.012em; }
-.np-sheet { background: var(--color-surface); }
+.np-sheet { background-color: var(--color-surface); }
 @utility np-rule-t { border-top: 1px dotted var(--color-rule); }
 @utility np-rule-b { border-bottom: 1px dotted var(--color-rule); }
 @utility np-rule-l { border-left: 1px dotted var(--color-rule); }
