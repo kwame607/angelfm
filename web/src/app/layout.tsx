@@ -62,7 +62,7 @@ export const viewport: Viewport = {
   themeColor: "#27282c",
 };
 
-const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("angel-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}})()`;
+const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("angel-theme");if(t!=="light"&&t!=="dark"){t=location.pathname.indexOf("/news")===0?"light":matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
